@@ -1,5 +1,14 @@
 import Link from 'next/link';
-import { AlertTriangle, ArrowLeft, Award, Calendar, CheckCircle2, Cpu, ShieldCheck, User } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Award,
+  Calendar,
+  CheckCircle2,
+  Cpu,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
@@ -124,4 +133,3 @@ export default async function VerifyCertificatePage({
     </div>
   );
 }
-

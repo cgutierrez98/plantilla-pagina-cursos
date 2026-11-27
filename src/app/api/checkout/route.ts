@@ -1,15 +1,10 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { z } from 'zod';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { isLiveStripeConfigured, isSandboxCheckoutEnabled, stripe } from '@/lib/stripe';
-
-const checkoutSchema = z.object({
-  name: z.string().trim().min(2, 'Introduce tu nombre completo').optional(),
-  email: z.string().trim().email('Introduce un correo electrónico válido').optional(),
-  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').optional(),
-});
+import { checkoutSchema } from '@/schemas/checkout';
+import { calculateVatBreakdown } from '@/services/order.service';
 
 export async function POST(request: Request) {
   try {
@@ -50,7 +45,10 @@ export async function POST(request: Request) {
       if (!user) {
         if (!parsed.data.name || !parsed.data.password) {
           return NextResponse.json(
-            { error: 'Introduce tu nombre completo y una contraseña (mín. 8 caracteres) para crear tu cuenta de alumno' },
+            {
+              error:
+                'Introduce tu nombre completo y una contraseña (mín. 8 caracteres) para crear tu cuenta de alumno',
+            },
             { status: 400 }
           );
         }
@@ -77,19 +75,24 @@ export async function POST(request: Request) {
 
     if (existingEnrollment) {
       return NextResponse.json(
-        { error: 'Esta cuenta ya tiene matrícula activa en el curso. Inicia sesión para entrar al Aula Virtual.' },
+        {
+          error:
+            'Esta cuenta ya tiene matrícula activa en el curso. Inicia sesión para entrar al Aula Virtual.',
+        },
         { status: 409 }
       );
     }
 
-    const baseAmountCents = Math.round(course.priceCents / (1 + course.vatRate / 100));
-    const vatAmountCents = course.priceCents - baseAmountCents;
+    const { amountCents, baseAmountCents, vatAmountCents } = calculateVatBreakdown(
+      course.priceCents,
+      course.vatRate
+    );
 
     const order = await prisma.order.create({
       data: {
         userId: user.id,
         courseId: course.id,
-        amountCents: course.priceCents,
+        amountCents,
         baseAmountCents,
         vatAmountCents,
         currency: course.currency,
@@ -156,4 +159,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'No se pudo iniciar el proceso de pago' }, { status: 500 });
   }
 }
-

@@ -15,6 +15,7 @@ Este manual detalla todas las operaciones diarias que puedes realizar como admin
 > **Control de acceso:** las cuentas de alumno (`STUDENT`) no pueden abrir `/admin`; si lo intentan, el sistema las redirige automáticamente a `/campus`.
 
 En la cabecera del panel dispones también de dos accesos rápidos:
+
 - **Ver Aula Virtual:** para comprobar cómo ven los alumnos el curso en `/campus`.
 - **Abrir Mailpit:** abre la bandeja SMTP local (`http://localhost:8025`) para revisar correos enviados en pruebas.
 
@@ -24,13 +25,13 @@ En la cabecera del panel dispones también de dos accesos rápidos:
 
 En la parte superior verás cinco tarjetas con métricas en tiempo real extraídas directamente de PostgreSQL:
 
-| Indicador | Qué mide |
-| :--- | :--- |
-| **Facturación total** | Importe acumulado de todos los pedidos confirmados (`PAID`), IVA incluido. |
-| **Alumnos matriculados** | Total de estudiantes con matrícula activa en el curso. |
-| **Progreso medio** | Porcentaje medio de módulos completados entre todos los alumnos matriculados. |
-| **Diplomas emitidos** | Número de certificados PDF oficiales generados al alcanzar el 100 %. |
-| **Consultas sin leer** | Mensajes nuevos recibidos desde el formulario de contacto de la web pública. |
+| Indicador                | Qué mide                                                                      |
+| :----------------------- | :---------------------------------------------------------------------------- |
+| **Facturación total**    | Importe acumulado de todos los pedidos confirmados (`PAID`), IVA incluido.    |
+| **Alumnos matriculados** | Total de estudiantes con matrícula activa en el curso.                        |
+| **Progreso medio**       | Porcentaje medio de módulos completados entre todos los alumnos matriculados. |
+| **Diplomas emitidos**    | Número de certificados PDF oficiales generados al alcanzar el 100 %.          |
+| **Consultas sin leer**   | Mensajes nuevos recibidos desde el formulario de contacto de la web pública.  |
 
 ---
 
@@ -39,6 +40,7 @@ En la parte superior verás cinco tarjetas con métricas en tiempo real extraíd
 Todo cambio que realices en esta pestaña se refleja de inmediato tanto en la página de venta (`/`) como en el Aula Virtual (`/campus`).
 
 ### 3.1 Crear un nuevo módulo
+
 1. Pulsa **Nuevo módulo** arriba a la derecha.
 2. Completa los campos obligatorios:
    - **Título del módulo** y **Duración** en formato `MM:SS` (ej. `24:30`).
@@ -49,11 +51,13 @@ Todo cambio que realices en esta pestaña se refleja de inmediato tanto en la p�
 3. Pulsa **Guardar módulo**. Se asignará automáticamente el siguiente número correlativo.
 
 ### 3.2 Editar, publicar/ocultar o eliminar módulos
+
 - **Editar:** actualiza cualquier texto o duración en el modal de edición y guarda.
 - **Ocultar / Publicar:** usa **Ocultar** si estás grabando una lección nueva y aún no quieres mostrarla al público ni exigirla para el 100 % del diploma. Cuando esté lista, pulsa **Publicar**.
 - **Eliminar:** borra definitivamente el módulo y su progreso asociado tras confirmar el aviso.
 
 ### 3.3 Subir o reemplazar el vídeo de un módulo (MinIO S3)
+
 1. Dentro de la tarjeta del módulo, localiza el recuadro **Vídeo en MinIO**.
 2. Pulsa **Subir MP4** y selecciona un archivo `.mp4` o `.webm` de tu equipo.
 3. Recomendaciones prácticas para vídeos:
@@ -62,6 +66,7 @@ Todo cambio que realices en esta pestaña se refleja de inmediato tanto en la p�
 4. Una vez subido, verás el nuevo nombre de archivo junto al icono de vídeo.
 
 ### 3.4 Añadir o eliminar manuales PDF
+
 1. En el recuadro **Manuales PDF**, pulsa **+ Añadir PDF**.
 2. Introduce un **Título visible** para el alumno, una **Descripción breve** y selecciona el archivo `.pdf`.
 3. Para retirar un documento antiguo, pulsa el icono de **papelera** a su derecha (se borra tanto de la base de datos como del almacenamiento privado MinIO).
@@ -96,19 +101,23 @@ Todo cambio que realices en esta pestaña se refleja de inmediato tanto en la p�
 ## 6. Automatizaciones, Correos y Consultas Web (Pestaña `Emails, Automatizaciones y Contacto`)
 
 ### 6.1 Automatizaciones transaccionales
+
 Puedes activar o pausar con un clic los flujos automáticos opcionales:
+
 - **`WELCOME`:** correo de bienvenida con enlace al Aula Virtual tras confirmarse el pago.
 - **`RECOVERY`:** recordatorio de continuidad.
 - **`DIPLOMA`:** envío automático del Diploma PDF como archivo adjunto al completar el 100 %.
 
-*(Los correos críticos de seguridad como el restablecimiento de contraseña y la confirmación de compra se envían siempre aunque pauses campañas).*
+_(Los correos críticos de seguridad como el restablecimiento de contraseña y la confirmación de compra se envían siempre aunque pauses campañas)._
 
 ### 6.2 Buzón de Consultas Web
+
 - Muestra todos los mensajes enviados desde el formulario de contacto de la página principal.
 - Las consultas nuevas aparecen resaltadas con la etiqueta **Nuevo**.
 - Tras responder al usuario desde tu cliente de correo habitual, pulsa **Marcar como leído** para mantener el contador de pendientes limpio.
 
 ### 6.3 Registro de Emails Enviados (`EmailLog`)
+
 - Permite auditar si cada correo transaccional fue entregado (`SENT`) o falló (`FAILED`), mostrando fecha, destinatario, tipo y asunto.
 - En entorno local, pulsa **Abrir Mailpit** para previsualizar el diseño HTML de cada correo y comprobar el adjunto del diploma.
 

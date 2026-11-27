@@ -4,11 +4,7 @@ import React, { use, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Cpu, Lock } from 'lucide-react';
 
-export default function ResetPasswordTokenPage({
-  params,
-}: {
-  params: Promise<{ token: string }>;
-}) {
+export default function ResetPasswordTokenPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
   const [password, setPassword] = useState('');
   const [done, setDone] = useState(false);
@@ -105,4 +101,3 @@ export default function ResetPasswordTokenPage({
     </div>
   );
 }
-

@@ -1,12 +1,8 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { isSandboxCheckoutEnabled, stripe } from '@/lib/stripe';
 import { POST as stripeWebhookHandler } from '@/app/api/webhooks/stripe/route';
-
-const schema = z.object({
-  orderId: z.string().min(1),
-});
+import { sandboxConfirmSchema } from '@/schemas/checkout';
 
 export async function POST(request: Request) {
   if (!isSandboxCheckoutEnabled()) {
@@ -18,9 +14,12 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = schema.safeParse(body);
+    const parsed = sandboxConfirmSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: 'orderId inválido' }, { status: 400 });
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'orderId inválido' },
+        { status: 400 }
+      );
     }
 
     const order = await prisma.order.findUnique({
@@ -58,7 +57,6 @@ export async function POST(request: Request) {
       },
     });
 
-    // Firma criptográfica real de Stripe para ejecutar exactamente el flujo del webhook
     const header = stripe.webhooks.generateTestHeaderString({
       payload,
       secret: webhookSecret,
@@ -91,4 +89,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Error al confirmar el pago de prueba' }, { status: 500 });
   }
 }
-

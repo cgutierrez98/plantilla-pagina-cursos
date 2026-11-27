@@ -3,10 +3,7 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getPresignedDownloadUrl, MATERIALS_BUCKET } from '@/lib/s3';
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ moduleId: string }> }
-) {
+export async function GET(_request: Request, context: { params: Promise<{ moduleId: string }> }) {
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: 'Debes iniciar sesión' }, { status: 401 });
@@ -49,4 +46,3 @@ export async function GET(
     expiresIn: 900,
   });
 }
-

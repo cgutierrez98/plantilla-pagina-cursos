@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+build
+prisma/migrations
+docs/word
+package-lock.json
+tsconfig.tsbuildinfo
+next-env.d.ts

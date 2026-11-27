@@ -23,9 +23,11 @@ Plataforma de formación online especializada en Inteligencia Artificial (**"IA 
    cp .env.example .env
    ```
 2. Levanta toda la infraestructura (PostgreSQL, MinIO, Mailpit y Next.js):
+
    ```bash
    docker compose up -d --build
    ```
+
    Al arrancar, el contenedor `app` ejecuta automáticamente `npx prisma migrate deploy` y `npx tsx prisma/seed.ts`.
 
 3. Comprueba que todos los servicios estén `healthy`:
@@ -37,12 +39,12 @@ Plataforma de formación online especializada en Inteligencia Artificial (**"IA 
 
 ## URLs de Servicios en Local
 
-| Servicio | URL | Descripción |
-| :--- | :--- | :--- |
-| **Web Pública y Campus** | `http://localhost:3000` | Landing de venta, `/campus`, `/admin`, `/verify` |
-| **Mailpit Web UI** | `http://localhost:8025` | Bandeja local donde llegan todos los emails |
-| **MinIO Console** | `http://localhost:9001` | Consola S3 (credenciales definidas en `.env`: `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`) |
-| **PostgreSQL** | `localhost:5433` | BD `academia_ia` (credenciales definidas en `.env`: `POSTGRES_USER` / `POSTGRES_PASSWORD`) |
+| Servicio                 | URL                     | Descripción                                                                                |
+| :----------------------- | :---------------------- | :----------------------------------------------------------------------------------------- |
+| **Web Pública y Campus** | `http://localhost:3000` | Landing de venta, `/campus`, `/admin`, `/verify`                                           |
+| **Mailpit Web UI**       | `http://localhost:8025` | Bandeja local donde llegan todos los emails                                                |
+| **MinIO Console**        | `http://localhost:9001` | Consola S3 (credenciales definidas en `.env`: `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`)   |
+| **PostgreSQL**           | `localhost:5433`        | BD `academia_ia` (credenciales definidas en `.env`: `POSTGRES_USER` / `POSTGRES_PASSWORD`) |
 
 ---
 
@@ -51,7 +53,7 @@ Plataforma de formación online especializada en Inteligencia Artificial (**"IA 
 Si configuras `RUN_SEED="true"` en tu `.env` local, `prisma/seed.ts` creará automáticamente estas cuentas usando las contraseñas definidas en `SEED_ADMIN_PASSWORD` y `SEED_STUDENT_PASSWORD`:
 
 - **Administrador (`/admin`):** `admin@academia-ia.local`
-- **Alumno de prueba (`/campus`):** `alumno@academia-ia.local` *(7 de 8 módulos completados para probar la generación del Diploma PDF).*
+- **Alumno de prueba (`/campus`):** `alumno@academia-ia.local` _(7 de 8 módulos completados para probar la generación del Diploma PDF)._
 
 ---
 
@@ -60,6 +62,7 @@ Si configuras `RUN_SEED="true"` en tu `.env` local, `prisma/seed.ts` creará aut
 Por defecto, si `.env` mantiene `STRIPE_SECRET_KEY="sk_test_placeholder..."` y `ALLOW_LOCAL_CHECKOUT_SANDBOX="true"`, el checkout usa una pantalla de confirmación test local que firma criptográficamente un evento `checkout.session.completed` contra `/api/webhooks/stripe`.
 
 Para probar contra los servidores reales de **Stripe Test**:
+
 1. Introduce tu `STRIPE_SECRET_KEY=sk_test_...` y `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...` en `.env`.
 2. Inicia el perfil `stripe` de Docker Compose para levantar `stripe-cli`:
    ```bash
@@ -73,6 +76,17 @@ Para probar contra los servidores reales de **Stripe Test**:
 
 ---
 
-## Manual del Administrador
+## Documentación
 
-Consulta [DOCUMENTACION_ADMIN.md](./DOCUMENTACION_ADMIN.md) para ver la guía paso a paso de gestión diaria sin conocimientos técnicos.
+- **Manual de Usuario (Alumno):** [docs/MANUAL_USUARIO.md](./docs/MANUAL_USUARIO.md) ([Word](./docs/word/MANUAL_USUARIO.docx))
+- **Manual de Administración:** [docs/MANUAL_ADMIN.md](./docs/MANUAL_ADMIN.md) ([Word](./docs/word/MANUAL_ADMIN.docx))
+- **Documentación Técnica Interna:** [docs/DOCUMENTACION_INTERNA.md](./docs/DOCUMENTACION_INTERNA.md) ([Word](./docs/word/DOCUMENTACION_INTERNA.docx))
+
+## Tests, Formateo y Verificación
+
+```bash
+npm run typecheck     # Verificación de tipos TypeScript
+npm test              # Suite de tests unitarios (Vitest)
+npm run lint          # Linter ESLint / Next.js
+npm run format:check  # Comprobación de formato Prettier
+```

@@ -219,9 +219,7 @@ export function AdminClient({
         toolBadge: modForm.toolBadge,
       };
 
-      const url = editingModule
-        ? `/api/admin/modules/${editingModule.id}`
-        : '/api/admin/modules';
+      const url = editingModule ? `/api/admin/modules/${editingModule.id}` : '/api/admin/modules';
       const method = editingModule ? 'PATCH' : 'POST';
 
       const res = await fetch(url, {
@@ -320,9 +318,7 @@ export function AdminClient({
 
       setModules((prev) =>
         prev.map((m) =>
-          m.id === resourceModalModuleId
-            ? { ...m, resources: [...m.resources, data.resource] }
-            : m
+          m.id === resourceModalModuleId ? { ...m, resources: [...m.resources, data.resource] } : m
         )
       );
       notify(`Recurso "${data.resource.filename}" subido a MinIO.`);
@@ -481,9 +477,7 @@ export function AdminClient({
               <Award className="h-4 w-4 text-emerald-600" />
               Diplomas emitidos
             </p>
-            <p className="text-2xl font-extrabold text-slate-900 mt-1">
-              {issuedCertificatesCount}
-            </p>
+            <p className="text-2xl font-extrabold text-slate-900 mt-1">{issuedCertificatesCount}</p>
             <p className="text-xs text-slate-400 mt-0.5">Verificables por UUID</p>
           </div>
 
@@ -619,9 +613,7 @@ export function AdminClient({
                       </div>
                       <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 cursor-pointer shrink-0">
                         <Upload className="h-3.5 w-3.5" />
-                        <span>
-                          {uploadingModuleId === mod.id ? 'Subiendo...' : 'Subir MP4'}
-                        </span>
+                        <span>{uploadingModuleId === mod.id ? 'Subiendo...' : 'Subir MP4'}</span>
                         <input
                           type="file"
                           accept="video/mp4,video/webm"
@@ -844,9 +836,7 @@ export function AdminClient({
                         type="button"
                         onClick={() => handleToggleAutomation(auto.key, auto.enabled)}
                         className={`px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${
-                          auto.enabled
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-200 text-slate-600'
+                          auto.enabled ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-600'
                         }`}
                       >
                         {auto.enabled ? 'Activa' : 'Pausada'}
@@ -1163,4 +1153,3 @@ export function AdminClient({
     </div>
   );
 }
-

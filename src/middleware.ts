@@ -33,4 +33,3 @@ export default auth((req) => {
 export const config = {
   matcher: ['/campus/:path*', '/admin/:path*'],
 };
-

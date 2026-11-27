@@ -7,6 +7,7 @@ Bienvenido/a a **Academia Nexa IA**. Esta guía te explica paso a paso cómo mat
 ## 1. Primeros pasos en la Web Pública
 
 En la página principal (`/`) puedes consultar sin necesidad de registro:
+
 - **Stack de herramientas de IA:** resumen de las plataformas trabajadas en el programa (ChatGPT, Claude, Google Gemini, Perplexity, Midjourney/Flux y Make/n8n).
 - **Temario detallado:** pulsa sobre cualquiera de los **8 módulos** para desplegar su descripción, objetivos de aprendizaje y el ejercicio práctico incluido.
 - **Preguntas frecuentes y contacto:** si tienes dudas previas, puedes enviar una consulta desde el formulario inferior; recibirás un correo de confirmación automático en tu bandeja.
@@ -20,7 +21,7 @@ En la página principal (`/`) puedes consultar sin necesidad de registro:
 2. **Rellena tus datos en 1 solo paso:**
    - **Nombre completo:** escríbela tal y como quieres que aparezca impresa en tu Diploma Oficial.
    - **Correo electrónico:** donde recibirás tu recibo y acceso al Aula Virtual.
-   - **Contraseña:** mínimo 8 caracteres para entrar a tu cuenta. *(Si ya has iniciado sesión antes, este paso se omite y el curso se asocia directamente a tu cuenta actual).*
+   - **Contraseña:** mínimo 8 caracteres para entrar a tu cuenta. _(Si ya has iniciado sesión antes, este paso se omite y el curso se asocia directamente a tu cuenta actual)._
 3. Marca la casilla de aceptación de las Condiciones de Contratación y Política de Privacidad.
 4. Pulsa **Pagar 29,99 € y acceder** (IVA del 21 % incluido: 24,79 € base + 5,20 € IVA, sin cuotas ni suscripciones).
 5. Completa el pago en la pasarela segura **Stripe Checkout**.
@@ -33,11 +34,13 @@ En la página principal (`/`) puedes consultar sin necesidad de registro:
 ## 3. Acceso a tu cuenta y recuperación de contraseña
 
 ### Iniciar sesión
+
 1. Entra en `/login` (o pulsa **Acceso Alumnos** en la cabecera superior).
 2. Introduce tu correo electrónico y tu contraseña.
 3. Si estás en el entorno de pruebas local, puedes acceder con el alumno de ejemplo (`alumno@academia-ia.local`) usando la contraseña configurada en `SEED_STUDENT_PASSWORD`.
 
 ### ¿Has olvidado tu contraseña?
+
 1. En la pantalla de login, pulsa **¿Olvidaste tu contraseña?** (`/recuperar`).
 2. Introduce tu correo electrónico y pulsa **Enviar enlace de recuperación**.
 3. Abre el correo recibido y haz clic en **Crear nueva contraseña** (el enlace es válido durante **60 minutos**).
@@ -50,14 +53,16 @@ En la página principal (`/`) puedes consultar sin necesidad de registro:
 Una vez dentro de `/campus` verás dos zonas principales:
 
 ### A) Barra lateral izquierda (Temario y progreso)
+
 - Muestra los **8 módulos** con su duración y un círculo de estado:
   - **Círculo verde con check:** módulo completado.
   - **Círculo gris/índigo:** módulo pendiente.
 - En la parte superior derecha de la pantalla verás tu barra de progreso general (ej. `7/8 módulos · 88 %`).
 
 ### B) Zona principal de la clase
+
 1. **Reproductor de vídeo HD:** al seleccionar un módulo, el vídeo se carga automáticamente mediante un enlace seguro privado.
-2. **Marcar módulo como completado:** cuando termines de ver la lección y practicar, pulsa el botón **Marcar como completado** en la barra inferior del vídeo. Tu avance queda guardado en tu cuenta para que puedas retomarlo desde cualquier dispositivo. *(Puedes volver a pulsarlo si quieres desmarcarlo).*
+2. **Marcar módulo como completado:** cuando termines de ver la lección y practicar, pulsa el botón **Marcar como completado** en la barra inferior del vídeo. Tu avance queda guardado en tu cuenta para que puedas retomarlo desde cualquier dispositivo. _(Puedes volver a pulsarlo si quieres desmarcarlo)._
 3. **Resumen y puntos clave:** debajo del vídeo encontrarás la explicación completa del módulo y los puntos clave para repasar.
 4. **Reto Práctico del Módulo:** recuadro azul con el ejercicio paso a paso que debes aplicar en tu día a día.
 5. **Manuales PDF y Recursos Descargables:** pulsa **Descargar PDF** en cada guía adjunta.

@@ -12,9 +12,11 @@ export async function requireAdminSession() {
   if (session.user.role !== 'ADMIN') {
     return {
       session: null,
-      errorResponse: NextResponse.json({ error: 'Acceso restringido a administradores' }, { status: 403 }),
+      errorResponse: NextResponse.json(
+        { error: 'Acceso restringido a administradores' },
+        { status: 403 }
+      ),
     };
   }
   return { session, errorResponse: null };
 }
-

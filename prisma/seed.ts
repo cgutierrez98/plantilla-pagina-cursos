@@ -1,13 +1,7 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../src/lib/prisma';
-import {
-  CERTIFICATES_BUCKET,
-  MATERIALS_BUCKET,
-  objectExists,
-  uploadObject,
-} from '../src/lib/s3';
+import { CERTIFICATES_BUCKET, MATERIALS_BUCKET, objectExists, uploadObject } from '../src/lib/s3';
 import { generateCertificatePdf, generateManualPdf } from '../src/lib/pdf';
 
 const MODULES_SEED = [
@@ -39,7 +33,8 @@ const MODULES_SEED = [
       {
         title: 'Checklist de privacidad y uso seguro en empresas',
         filename: 'Modulo-01-Checklist-Privacidad-IA.pdf',
-        description: 'Buenas prácticas para trabajar con documentos internos sin comprometer datos.',
+        description:
+          'Buenas prácticas para trabajar con documentos internos sin comprometer datos.',
       },
     ],
   },
@@ -162,7 +157,8 @@ const MODULES_SEED = [
       {
         title: 'Diccionario visual de estilos, luz y encuadres',
         filename: 'Modulo-05-Diccionario-Prompts-Visuales.pdf',
-        description: 'Términos exactos para controlar estética fotográfica, 3D o ilustración vectorial.',
+        description:
+          'Términos exactos para controlar estética fotográfica, 3D o ilustración vectorial.',
       },
       {
         title: 'Checklist de coherencia gráfica para negocios',
@@ -231,7 +227,8 @@ const MODULES_SEED = [
       {
         title: 'Guía para preparar bases de conocimiento (RAG)',
         filename: 'Modulo-07-Bases-Conocimiento.pdf',
-        description: 'Cómo estructurar PDFs y textos para que tu asistente recupere datos sin inventar.',
+        description:
+          'Cómo estructurar PDFs y textos para que tu asistente recupere datos sin inventar.',
       },
     ],
   },
@@ -707,7 +704,8 @@ async function main() {
         {
           name: 'Roberto Castillo',
           email: 'roberto.castillo@gmail.com',
-          message: 'Hola, ¿las automatizaciones del módulo 8 funcionan con cuentas gratuitas de Make?',
+          message:
+            'Hola, ¿las automatizaciones del módulo 8 funcionan con cuentas gratuitas de Make?',
           read: true,
         },
       ],
@@ -725,4 +723,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

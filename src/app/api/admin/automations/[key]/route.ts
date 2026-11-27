@@ -1,18 +1,10 @@
 import { NextResponse } from 'next/server';
 import { EmailType } from '@prisma/client';
-import { z } from 'zod';
 import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
+import { automationUpdateSchema } from '@/schemas/course';
 
-const schema = z.object({
-  enabled: z.boolean().optional(),
-  subject: z.string().trim().min(3).optional(),
-});
-
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ key: string }> }
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ key: string }> }) {
   const { errorResponse } = await requireAdminSession();
   if (errorResponse) return errorResponse;
 
@@ -23,7 +15,7 @@ export async function PATCH(
 
   try {
     const body = await request.json();
-    const parsed = schema.safeParse(body);
+    const parsed = automationUpdateSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
     }
@@ -39,4 +31,3 @@ export async function PATCH(
     return NextResponse.json({ error: 'No se pudo actualizar la automatización' }, { status: 500 });
   }
 }
-

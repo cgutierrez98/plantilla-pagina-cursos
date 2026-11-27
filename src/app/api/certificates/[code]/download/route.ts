@@ -3,10 +3,7 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { CERTIFICATES_BUCKET, getPresignedDownloadUrl } from '@/lib/s3';
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ code: string }> }
-) {
+export async function GET(_request: Request, context: { params: Promise<{ code: string }> }) {
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
@@ -30,4 +27,3 @@ export async function GET(
 
   return NextResponse.json({ url });
 }
-

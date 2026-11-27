@@ -1,32 +1,10 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
+import { updateModuleSchema } from '@/schemas/course';
+import { parseDurationSeconds } from '@/services/course.service';
 
-const updateModuleSchema = z.object({
-  title: z.string().trim().min(3).optional(),
-  duration: z.string().trim().min(3).optional(),
-  summary: z.string().trim().min(5).optional(),
-  description: z.string().trim().min(10).optional(),
-  keyTakeaways: z.array(z.string().trim().min(1)).optional(),
-  exerciseTitle: z.string().trim().min(3).optional(),
-  exerciseInstructions: z.string().trim().min(5).optional(),
-  toolBadge: z.string().trim().optional(),
-  published: z.boolean().optional(),
-});
-
-function parseDurationSeconds(duration: string): number {
-  const parts = duration.split(':').map((n) => Number.parseInt(n, 10));
-  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
-    return parts[0] * 60 + parts[1];
-  }
-  return 1500;
-}
-
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const { errorResponse } = await requireAdminSession();
   if (errorResponse) return errorResponse;
 
@@ -59,10 +37,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  _request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { errorResponse } = await requireAdminSession();
   if (errorResponse) return errorResponse;
 
@@ -75,4 +50,3 @@ export async function DELETE(
     return NextResponse.json({ error: 'No se pudo eliminar el módulo' }, { status: 500 });
   }
 }
-

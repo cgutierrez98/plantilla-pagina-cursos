@@ -3,10 +3,7 @@ import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
 import { MATERIALS_BUCKET, uploadObject } from '@/lib/s3';
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { errorResponse } = await requireAdminSession();
   if (errorResponse) return errorResponse;
 
@@ -45,4 +42,3 @@ export async function POST(
     return NextResponse.json({ error: 'Error al subir el vídeo a MinIO' }, { status: 500 });
   }
 }
-

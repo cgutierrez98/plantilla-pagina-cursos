@@ -23,7 +23,10 @@ export async function POST(request: Request) {
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Firma inválida';
     console.error('[Stripe Webhook] Firma rechazada:', message);
-    return NextResponse.json({ error: `Webhook signature verification failed: ${message}` }, { status: 400 });
+    return NextResponse.json(
+      { error: `Webhook signature verification failed: ${message}` },
+      { status: 400 }
+    );
   }
 
   try {
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
         stripePaymentIntentId:
           typeof session.payment_intent === 'string'
             ? session.payment_intent
-            : session.payment_intent?.id ?? null,
+            : (session.payment_intent?.id ?? null),
       });
     }
 
@@ -52,4 +55,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Error interno procesando el webhook' }, { status: 500 });
   }
 }
-

@@ -119,11 +119,17 @@ function LoginForm() {
           <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-600 space-y-2">
             <p>
               ¿Todavía no tienes cuenta?{' '}
-              <Link href="/registro" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              <Link
+                href="/registro"
+                className="font-semibold text-indigo-600 hover:text-indigo-700"
+              >
                 Regístrate gratis
               </Link>{' '}
               o{' '}
-              <Link href="/checkout" className="font-semibold text-emerald-600 hover:text-emerald-700">
+              <Link
+                href="/checkout"
+                className="font-semibold text-emerald-600 hover:text-emerald-700"
+              >
                 matricúlate directamente
               </Link>
               .
@@ -142,4 +148,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-

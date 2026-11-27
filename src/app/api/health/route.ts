@@ -6,10 +6,13 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    return NextResponse.json({ status: 'ok', db: 'connected', timestamp: new Date().toISOString() });
+    return NextResponse.json({
+      status: 'ok',
+      db: 'connected',
+      timestamp: new Date().toISOString(),
+    });
   } catch (err) {
     console.error('[Healthcheck] Error de conexión a PostgreSQL:', err);
     return NextResponse.json({ status: 'error', db: 'disconnected' }, { status: 503 });
   }
 }
-

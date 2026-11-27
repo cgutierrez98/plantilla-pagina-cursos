@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { sendContactAcknowledgementEmail } from '@/lib/mailer';
-
-const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Introduce tu nombre completo'),
-  email: z.string().trim().email('Introduce un correo electrónico válido'),
-  message: z.string().trim().min(10, 'Cuéntanos brevemente tu consulta (mínimo 10 caracteres)'),
-});
+import { contactSchema } from '@/schemas/course';
 
 export async function POST(request: Request) {
   try {
@@ -34,10 +28,12 @@ export async function POST(request: Request) {
       message: contact.message,
     });
 
-    return NextResponse.json({ id: contact.id, message: 'Consulta enviada correctamente' }, { status: 201 });
+    return NextResponse.json(
+      { id: contact.id, message: 'Consulta enviada correctamente' },
+      { status: 201 }
+    );
   } catch (err) {
     console.error('[Contact] Error:', err);
     return NextResponse.json({ error: 'No se pudo enviar la consulta' }, { status: 500 });
   }
 }
-

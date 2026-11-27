@@ -25,12 +25,7 @@ import {
   Users,
   Video,
 } from 'lucide-react';
-import {
-  AI_TOOLS_STACK,
-  COURSE_BENEFITS,
-  COURSE_CONFIG,
-  COURSE_FAQS,
-} from '@/lib/course-content';
+import { AI_TOOLS_STACK, COURSE_BENEFITS, COURSE_CONFIG, COURSE_FAQS } from '@/lib/course-content';
 
 export interface PublicModuleDTO {
   id: string;
@@ -411,9 +406,7 @@ export function PublicLandingClient({
                   {renderBenefitIcon(benefit.iconName)}
                 </div>
                 <h3 className="font-bold text-slate-900">{benefit.title}</h3>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                  {benefit.description}
-                </p>
+                <p className="text-sm text-slate-600 mt-2 leading-relaxed">{benefit.description}</p>
               </div>
             ))}
           </div>
@@ -472,10 +465,7 @@ export function PublicLandingClient({
                       <p className="text-sm text-slate-700 leading-relaxed">{mod.description}</p>
                       <ul className="space-y-1.5">
                         {mod.keyTakeaways.map((point) => (
-                          <li
-                            key={point}
-                            className="flex items-start gap-2 text-sm text-slate-600"
-                          >
+                          <li key={point} className="flex items-start gap-2 text-sm text-slate-600">
                             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                             <span>{point}</span>
                           </li>
@@ -551,9 +541,7 @@ export function PublicLandingClient({
       <section id="faq" className="py-16 bg-slate-50">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              Preguntas frecuentes
-            </h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Preguntas frecuentes</h2>
           </div>
           <div className="space-y-3">
             {COURSE_FAQS.map((faq, idx) => {
@@ -594,9 +582,12 @@ export function PublicLandingClient({
             <div className="h-11 w-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3">
               <Mail className="h-5 w-5" />
             </div>
-            <h2 className="text-2xl font-bold text-slate-900">¿Tienes alguna duda antes de inscribirte?</h2>
+            <h2 className="text-2xl font-bold text-slate-900">
+              ¿Tienes alguna duda antes de inscribirte?
+            </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Envíanos tu consulta. Quedará registrada para nuestro equipo y recibirás confirmación automática por email.
+              Envíanos tu consulta. Quedará registrada para nuestro equipo y recibirás confirmación
+              automática por email.
             </p>
           </div>
 
@@ -605,7 +596,8 @@ export function PublicLandingClient({
               <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto" />
               <h3 className="font-bold text-emerald-950">¡Consulta enviada correctamente!</h3>
               <p className="text-sm text-emerald-800">
-                Hemos enviado un correo de confirmación a tu bandeja de entrada y te responderemos en menos de 24 horas.
+                Hemos enviado un correo de confirmación a tu bandeja de entrada y te responderemos
+                en menos de 24 horas.
               </p>
               <button
                 type="button"
@@ -718,4 +710,3 @@ export function PublicLandingClient({
     </div>
   );
 }
-

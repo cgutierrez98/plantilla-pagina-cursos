@@ -47,7 +47,6 @@ export async function generateCertificatePdf(params: {
 
   const fontSans = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontSansBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-  const fontSerif = await pdfDoc.embedFont(StandardFonts.TimesRoman);
   const fontSerifBold = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
   const fontSerifItalic = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
 
@@ -123,13 +122,7 @@ export async function generateCertificatePdf(params: {
 
   drawCentered('CERTIFICADO OFICIAL DE APROVECHAMIENTO', height - 140, 22, fontSerifBold, indigo);
 
-  drawCentered(
-    'Por la presente se acredita que',
-    height - 180,
-    13,
-    fontSans,
-    slate600
-  );
+  drawCentered('Por la presente se acredita que', height - 180, 13, fontSans, slate600);
 
   // Nombre del alumno destacado
   drawCentered(params.studentName, height - 230, 34, fontSerifBold, slate900);
@@ -284,7 +277,9 @@ export async function generateManualPdf(params: {
   });
 
   page.drawText(
-    sanitizePdfText(`Módulo ${String(params.moduleNumber).padStart(2, '0')}: ${params.moduleTitle}`),
+    sanitizePdfText(
+      `Módulo ${String(params.moduleNumber).padStart(2, '0')}: ${params.moduleTitle}`
+    ),
     {
       x: 44,
       y: height - 64,
@@ -420,4 +415,3 @@ export async function generateManualPdf(params: {
   const bytes = await pdfDoc.save();
   return Buffer.from(bytes);
 }
-

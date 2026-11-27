@@ -3,10 +3,7 @@ import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
 import { deleteObject, MATERIALS_BUCKET } from '@/lib/s3';
 
-export async function DELETE(
-  _request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { errorResponse } = await requireAdminSession();
   if (errorResponse) return errorResponse;
 
@@ -26,4 +23,3 @@ export async function DELETE(
     return NextResponse.json({ error: 'No se pudo eliminar el recurso' }, { status: 500 });
   }
 }
-

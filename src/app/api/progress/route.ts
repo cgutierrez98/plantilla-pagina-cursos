@@ -1,12 +1,8 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
-
-const progressSchema = z.object({
-  moduleId: z.string().min(1),
-  completed: z.boolean(),
-});
+import { progressSchema } from '@/schemas/course';
+import { calculateProgressSummary } from '@/services/course.service';
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -76,20 +72,14 @@ export async function POST(request: Request) {
       select: { moduleId: true },
     });
 
-    const totalPublished = publishedModules.length;
-    const completedCount = completedRows.length;
-    const percent = totalPublished > 0 ? Math.round((completedCount / totalPublished) * 100) : 0;
+    const summary = calculateProgressSummary(completedRows.length, publishedModules.length);
 
     return NextResponse.json({
       completedModuleIds: completedRows.map((r) => r.moduleId),
-      completedCount,
-      totalPublished,
-      percent,
-      allCompleted: totalPublished > 0 && completedCount === totalPublished,
+      ...summary,
     });
   } catch (err) {
     console.error('[Progress] Error:', err);
     return NextResponse.json({ error: 'Error al guardar tu progreso' }, { status: 500 });
   }
 }
-

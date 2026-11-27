@@ -1,17 +1,13 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { sendPasswordResetEmail } from '@/lib/mailer';
-
-const schema = z.object({
-  email: z.string().trim().email('Introduce un correo electrónico válido'),
-});
+import { forgotPasswordSchema } from '@/schemas/auth';
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const parsed = schema.safeParse(body);
+    const parsed = forgotPasswordSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || 'Correo inválido' },
@@ -52,4 +48,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Error al procesar la solicitud' }, { status: 500 });
   }
 }
-

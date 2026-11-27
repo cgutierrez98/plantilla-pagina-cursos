@@ -7,8 +7,7 @@ export const COURSE_CONFIG = {
   courseTitle: 'IA Generativa y Automatización Profesional: De Cero a Producción',
   subtitle:
     'Aprende paso a paso a dominar ChatGPT, Claude, Gemini, generación visual, asistentes RAG y automatizaciones sin código para multiplicar tu productividad real.',
-  targetAudience:
-    'Principiantes, profesionales y emprendedores que quieren dominar la IA aplicada',
+  targetAudience: 'Principiantes, profesionales y emprendedores que quieren dominar la IA aplicada',
   priceCents: 2999,
   basePriceCents: 2479,
   vatAmountCents: 520,
@@ -26,32 +25,38 @@ export const AI_TOOLS_STACK = [
   {
     name: 'ChatGPT (GPT-4o / o3)',
     category: 'Razonamiento y Prompting',
-    description: 'Prompt engineering avanzado, análisis de documentos, proyectos y asistentes personalizados.',
+    description:
+      'Prompt engineering avanzado, análisis de documentos, proyectos y asistentes personalizados.',
   },
   {
     name: 'Claude 3.7 Sonnet',
     category: 'Redacción y Análisis Largo',
-    description: 'Síntesis precisa de informes extensos, copywriting natural sin tono robótico y código limpio.',
+    description:
+      'Síntesis precisa de informes extensos, copywriting natural sin tono robótico y código limpio.',
   },
   {
     name: 'Google Gemini',
     category: 'Ecosistema Workspace',
-    description: 'Integración con documentos, hojas de cálculo, investigación rápida y flujos multimodales.',
+    description:
+      'Integración con documentos, hojas de cálculo, investigación rápida y flujos multimodales.',
   },
   {
     name: 'Perplexity AI',
     category: 'Investigación con Fuentes',
-    description: 'Búsqueda verificada con citas en tiempo real para estudios de mercado y análisis sectoriales.',
+    description:
+      'Búsqueda verificada con citas en tiempo real para estudios de mercado y análisis sectoriales.',
   },
   {
     name: 'Midjourney & Flux',
     category: 'Generación Visual',
-    description: 'Creación de recursos gráficos, mockups, portadas y piezas consistentes para marca.',
+    description:
+      'Creación de recursos gráficos, mockups, portadas y piezas consistentes para marca.',
   },
   {
     name: 'Make & n8n',
     category: 'Automatización No-Code',
-    description: 'Conexión de formularios, correos, CRM y modelos de IA trabajando en piloto automático.',
+    description:
+      'Conexión de formularios, correos, CRM y modelos de IA trabajando en piloto automático.',
   },
 ];
 
@@ -218,4 +223,3 @@ export const LEGAL_PAGES: Record<LegalSlug, LegalPageContent> = {
 export function formatEur(cents: number): string {
   return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
 }
-

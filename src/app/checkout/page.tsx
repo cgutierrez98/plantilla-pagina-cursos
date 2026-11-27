@@ -205,7 +205,8 @@ function CheckoutInner() {
 
             <ul className="space-y-2.5 text-sm text-slate-600 border-y border-slate-100 py-4">
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-600 shrink-0" />8 módulos en vídeo HD (4h 05min)
+                <Check className="h-4 w-4 text-emerald-600 shrink-0" />8 módulos en vídeo HD (4h
+                05min)
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-600 shrink-0" />
@@ -256,4 +257,3 @@ export default function CheckoutPage() {
     </Suspense>
   );
 }
-

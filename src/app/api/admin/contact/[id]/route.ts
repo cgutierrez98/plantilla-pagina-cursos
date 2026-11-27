@@ -1,23 +1,16 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
+import { contactReadSchema } from '@/schemas/course';
 
-const schema = z.object({
-  read: z.boolean(),
-});
-
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const { errorResponse } = await requireAdminSession();
   if (errorResponse) return errorResponse;
 
   const { id } = await context.params;
   try {
     const body = await request.json();
-    const parsed = schema.safeParse(body);
+    const parsed = contactReadSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
     }
@@ -33,4 +26,3 @@ export async function PATCH(
     return NextResponse.json({ error: 'No se pudo actualizar el mensaje' }, { status: 500 });
   }
 }
-

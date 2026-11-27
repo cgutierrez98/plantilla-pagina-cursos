@@ -75,9 +75,11 @@ export function CampusClient({
   const [completedIds, setCompletedIds] = useState<string[]>(initialCompletedModuleIds);
   const [certificate, setCertificate] = useState<CampusCertificateDTO | null>(initialCertificate);
 
-  const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [videoLoading, setVideoLoading] = useState(false);
-  const [videoError, setVideoError] = useState('');
+  const [videoState, setVideoState] = useState<{
+    moduleId: string;
+    url: string | null;
+    error: string;
+  } | null>(null);
 
   const [progressSaving, setProgressSaving] = useState(false);
   const [certGenerating, setCertGenerating] = useState(false);
@@ -88,37 +90,43 @@ export function CampusClient({
 
   const totalModules = modules.length;
   const completedCount = completedIds.filter((id) => modules.some((m) => m.id === id)).length;
-  const progressPercent =
-    totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
+  const progressPercent = totalModules > 0 ? Math.round((completedCount / totalModules) * 100) : 0;
   const allCompleted = totalModules > 0 && completedCount === totalModules;
 
+  const isCurrentVideoSettled =
+    !currentModule?.hasVideo || videoState?.moduleId === currentModule?.id;
+  const videoLoading = Boolean(currentModule?.hasVideo) && !isCurrentVideoSettled;
+  const videoUrl =
+    currentModule?.hasVideo && videoState?.moduleId === currentModule?.id ? videoState.url : null;
+  const videoError =
+    currentModule?.hasVideo && videoState?.moduleId === currentModule?.id ? videoState.error : '';
+
   useEffect(() => {
-    if (!currentModule?.id || !currentModule.hasVideo) {
-      setVideoUrl(null);
+    const moduleId = currentModule?.id;
+    const hasVideo = currentModule?.hasVideo;
+    if (!moduleId || !hasVideo) {
       return;
     }
 
     let cancelled = false;
-    setVideoLoading(true);
-    setVideoError('');
-    setVideoUrl(null);
 
-    fetch(`/api/materials/video/${currentModule.id}`)
+    fetch(`/api/materials/video/${moduleId}`)
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'No se pudo cargar el vídeo');
         return data.url as string;
       })
       .then((url) => {
-        if (!cancelled) setVideoUrl(url);
+        if (!cancelled) setVideoState({ moduleId, url, error: '' });
       })
       .catch((err) => {
         if (!cancelled) {
-          setVideoError(err instanceof Error ? err.message : 'Error cargando el vídeo');
+          setVideoState({
+            moduleId,
+            url: null,
+            error: err instanceof Error ? err.message : 'Error cargando el vídeo',
+          });
         }
-      })
-      .finally(() => {
-        if (!cancelled) setVideoLoading(false);
       });
 
     return () => {
@@ -321,9 +329,7 @@ export function CampusClient({
             <div className="flex items-center gap-3">
               <div
                 className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
-                  allCompleted
-                    ? 'bg-emerald-50 text-emerald-600'
-                    : 'bg-slate-100 text-slate-400'
+                  allCompleted ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'
                 }`}
               >
                 {allCompleted ? <Award className="h-6 w-6" /> : <Lock className="h-5 w-5" />}
@@ -359,8 +365,8 @@ export function CampusClient({
                 {certGenerating
                   ? 'Generando PDF...'
                   : certificate
-                  ? 'Descargar Diploma PDF'
-                  : 'Generar y Descargar Diploma PDF'}
+                    ? 'Descargar Diploma PDF'
+                    : 'Generar y Descargar Diploma PDF'}
               </span>
             </button>
 
@@ -445,8 +451,8 @@ export function CampusClient({
                   {progressSaving
                     ? 'Guardando...'
                     : isCurrentCompleted
-                    ? 'Módulo completado'
-                    : 'Marcar como completado'}
+                      ? 'Módulo completado'
+                      : 'Marcar como completado'}
                 </span>
               </button>
             </div>
@@ -544,4 +550,3 @@ export function CampusClient({
     </div>
   );
 }
-

@@ -6,11 +6,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, CreditCard, Lock, ShieldCheck } from 'lucide-react';
 import { COURSE_CONFIG } from '@/lib/course-content';
 
-export default function SandboxCheckoutPage({
-  params,
-}: {
-  params: Promise<{ orderId: string }>;
-}) {
+export default function SandboxCheckoutPage({ params }: { params: Promise<{ orderId: string }> }) {
   const { orderId } = use(params);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -57,9 +53,7 @@ export default function SandboxCheckoutPage({
           <p className="text-xs text-slate-500">Pedido #{orderId}</p>
           <h1 className="text-lg font-bold text-slate-900">{COURSE_CONFIG.courseTitle}</h1>
           <p className="text-2xl font-extrabold text-indigo-600">{COURSE_CONFIG.priceFormatted}</p>
-          <p className="text-xs text-slate-500">
-            Pago único · IVA incluido (24,79 € + 5,20 € IVA)
-          </p>
+          <p className="text-xs text-slate-500">Pago único · IVA incluido (24,79 € + 5,20 € IVA)</p>
         </div>
 
         <div className="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1">
@@ -107,4 +101,3 @@ export default function SandboxCheckoutPage({
     </div>
   );
 }
-

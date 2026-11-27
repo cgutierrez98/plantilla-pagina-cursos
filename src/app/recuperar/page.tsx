@@ -54,7 +54,8 @@ export default function ForgotPasswordPage() {
               <h2 className="font-bold text-slate-900">Revisa tu bandeja de entrada</h2>
               <p className="text-sm text-slate-600">
                 Si existe una cuenta con ese correo, te hemos enviado un enlace seguro para crear
-                una nueva contraseña (en local puedes verlo en Mailpit: <code>localhost:8025</code>).
+                una nueva contraseña (en local puedes verlo en Mailpit: <code>localhost:8025</code>
+                ).
               </p>
               <Link
                 href="/login"
@@ -94,7 +95,10 @@ export default function ForgotPasswordPage() {
                 {loading ? 'Enviando enlace...' : 'Enviar enlace de recuperación'}
               </button>
               <div className="text-center">
-                <Link href="/login" className="text-xs font-semibold text-slate-600 hover:text-indigo-600">
+                <Link
+                  href="/login"
+                  className="text-xs font-semibold text-slate-600 hover:text-indigo-600"
+                >
                   Volver al inicio de sesión
                 </Link>
               </div>
@@ -105,4 +109,3 @@ export default function ForgotPasswordPage() {
     </div>
   );
 }
-

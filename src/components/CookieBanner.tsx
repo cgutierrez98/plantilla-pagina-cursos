@@ -18,17 +18,19 @@ export function CookieBanner() {
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+          setVisible(true);
+        } else {
+          const parsed = JSON.parse(saved) as ConsentState;
+          setAnalyticsEnabled(Boolean(parsed.analytics));
+        }
+      } catch {
         setVisible(true);
-      } else {
-        const parsed = JSON.parse(saved) as ConsentState;
-        setAnalyticsEnabled(Boolean(parsed.analytics));
       }
-    } catch {
-      setVisible(true);
-    }
+    }, 0);
 
     const handleOpen = () => {
       setVisible(true);
@@ -36,7 +38,10 @@ export function CookieBanner() {
     };
 
     window.addEventListener('open-cookie-settings', handleOpen);
-    return () => window.removeEventListener('open-cookie-settings', handleOpen);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('open-cookie-settings', handleOpen);
+    };
   }, []);
 
   const persistConsent = (analytics: boolean) => {
@@ -85,8 +90,8 @@ export function CookieBanner() {
 
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
           Utilizamos cookies técnicas estrictamente necesarias para gestionar tu sesión en el Aula
-          Virtual y el checkout seguro. Puedes aceptar cookies analíticas opcionales o configurar tus
-          preferencias.{' '}
+          Virtual y el checkout seguro. Puedes aceptar cookies analíticas opcionales o configurar
+          tus preferencias.{' '}
           <Link href="/legal/cookies" className="text-indigo-300 underline hover:text-indigo-200">
             Política de Cookies
           </Link>
@@ -161,4 +166,3 @@ export function CookieBanner() {
     </div>
   );
 }
-

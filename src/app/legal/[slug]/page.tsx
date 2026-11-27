@@ -7,11 +7,7 @@ export async function generateStaticParams() {
   return Object.keys(LEGAL_PAGES).map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const page = LEGAL_PAGES[slug as LegalSlug];
   if (!page) return { title: 'Documento legal' };
@@ -20,11 +16,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function LegalPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function LegalPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const page = LEGAL_PAGES[slug as LegalSlug];
 
@@ -74,4 +66,3 @@ export default async function LegalPage({
     </div>
   );
 }
-

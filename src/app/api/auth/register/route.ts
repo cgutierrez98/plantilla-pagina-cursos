@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-
-const registerSchema = z.object({
-  name: z.string().trim().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  email: z.string().trim().email('Introduce un correo electrónico válido'),
-  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
-});
+import { registerSchema } from '@/schemas/auth';
 
 export async function POST(request: Request) {
   try {
@@ -51,4 +45,3 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Error interno al registrar usuario' }, { status: 500 });
   }
 }
-
