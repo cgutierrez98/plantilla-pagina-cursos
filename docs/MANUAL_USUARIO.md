@@ -62,7 +62,7 @@ Una vez dentro de `/campus` verás dos zonas principales:
 ### B) Zona principal de la clase
 
 1. **Reproductor de vídeo HD:** al seleccionar un módulo, el vídeo se carga automáticamente mediante un enlace seguro privado.
-2. **Marcar módulo como completado:** cuando termines de ver la lección y practicar, pulsa el botón **Marcar como completado** en la barra inferior del vídeo. Tu avance queda guardado en tu cuenta para que puedas retomarlo desde cualquier dispositivo. _(Puedes volver a pulsarlo si quieres desmarcarlo)._
+2. **Visionado completo y detección automática:** para garantizar el aprovechamiento antes de emitir tu diploma, no es posible adelantar ni acelerar el vídeo la primera vez que lo ves (sí puedes retroceder para repasar). Tu avance por segundo se guarda automáticamente y, al terminar el vídeo, **el módulo se marca como completado de forma automática** y se desbloquea el control libre de la barra de tiempo para futuros repasos.
 3. **Resumen y puntos clave:** debajo del vídeo encontrarás la explicación completa del módulo y los puntos clave para repasar.
 4. **Reto Práctico del Módulo:** recuadro azul con el ejercicio paso a paso que debes aplicar en tu día a día.
 5. **Manuales PDF y Recursos Descargables:** pulsa **Descargar PDF** en cada guía adjunta.

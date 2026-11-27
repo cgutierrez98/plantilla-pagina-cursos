@@ -308,7 +308,7 @@ async function main() {
     : null;
 
   // 2. Módulos y recursos PDF/Video en MinIO
-  const createdModules: Array<{ id: string; number: number }> = [];
+  const createdModules: Array<{ id: string; number: number; durationSeconds: number }> = [];
 
   for (const mod of MODULES_SEED) {
     const videoKey = `videos/modulo-${String(mod.number).padStart(2, '0')}.mp4`;
@@ -361,7 +361,11 @@ async function main() {
       },
     });
 
-    createdModules.push({ id: dbModule.id, number: dbModule.number });
+    createdModules.push({
+      id: dbModule.id,
+      number: dbModule.number,
+      durationSeconds: dbModule.durationSeconds,
+    });
 
     for (const res of mod.resources) {
       const fileKey = `pdfs/${res.filename}`;
@@ -480,10 +484,15 @@ async function main() {
           moduleId: mod.id,
         },
       },
-      update: {},
+      update: {
+        watchedSeconds: mod.durationSeconds,
+        videoCompleted: true,
+      },
       create: {
         userId: demoStudent.id,
         moduleId: mod.id,
+        watchedSeconds: mod.durationSeconds,
+        videoCompleted: true,
         completed: true,
         completedAt: new Date(Date.now() - (8 - mod.number) * 12 * 60 * 60 * 1000),
       },
@@ -584,10 +593,15 @@ async function main() {
             moduleId: mod.id,
           },
         },
-        update: {},
+        update: {
+          watchedSeconds: mod.durationSeconds,
+          videoCompleted: true,
+        },
         create: {
           userId: user.id,
           moduleId: mod.id,
+          watchedSeconds: mod.durationSeconds,
+          videoCompleted: true,
           completed: true,
           completedAt: enrolledDate,
         },

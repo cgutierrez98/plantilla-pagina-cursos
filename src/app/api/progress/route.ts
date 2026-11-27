@@ -25,6 +25,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Módulo no encontrado' }, { status: 404 });
     }
 
+    const existingProgress = await prisma.moduleProgress.findUnique({
+      where: {
+        userId_moduleId: {
+          userId: session.user.id,
+          moduleId: mod.id,
+        },
+      },
+    });
+
     if (session.user.role !== 'ADMIN') {
       const enrollment = await prisma.enrollment.findUnique({
         where: {
@@ -36,6 +45,16 @@ export async function POST(request: Request) {
       });
       if (!enrollment) {
         return NextResponse.json({ error: 'No estás matriculado en este curso' }, { status: 403 });
+      }
+
+      if (mod.videoKey && parsed.data.completed && !existingProgress?.videoCompleted) {
+        return NextResponse.json(
+          {
+            error:
+              'Debes completar el vídeo sin adelantarlo antes de marcar este módulo como completado.',
+          },
+          { status: 403 }
+        );
       }
     }
 

@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { signOut } from 'next-auth/react';
 import {
+  AlertTriangle,
   Award,
   BookOpen,
   CheckCircle2,
@@ -21,6 +22,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
+import { clampVideoSeek } from '@/services/video-progress.service';
 
 export interface CampusResourceDTO {
   id: string;
@@ -52,6 +54,12 @@ export interface CampusCertificateDTO {
   studentName: string;
 }
 
+export interface CampusModuleProgressDTO {
+  watchedSeconds: number;
+  videoCompleted: boolean;
+  completed: boolean;
+}
+
 interface CampusClientProps {
   user: {
     name: string;
@@ -63,6 +71,7 @@ interface CampusClientProps {
   enrolledCourses?: Array<{ slug: string; title: string }>;
   modules: CampusModuleDTO[];
   initialCompletedModuleIds: string[];
+  initialProgressMap: Record<string, CampusModuleProgressDTO>;
   initialCertificate: CampusCertificateDTO | null;
 }
 
@@ -73,10 +82,13 @@ export function CampusClient({
   enrolledCourses = [],
   modules,
   initialCompletedModuleIds,
+  initialProgressMap,
   initialCertificate,
 }: CampusClientProps) {
   const [selectedModuleId, setSelectedModuleId] = useState<string>(modules[0]?.id || '');
   const [completedIds, setCompletedIds] = useState<string[]>(initialCompletedModuleIds);
+  const [progressMap, setProgressMap] =
+    useState<Record<string, CampusModuleProgressDTO>>(initialProgressMap);
   const [certificate, setCertificate] = useState<CampusCertificateDTO | null>(initialCertificate);
 
   const [videoState, setVideoState] = useState<{
@@ -85,12 +97,38 @@ export function CampusClient({
     error: string;
   } | null>(null);
 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const maxWatchedRef = useRef<Record<string, number>>(
+    Object.fromEntries(
+      Object.entries(initialProgressMap).map(([id, prog]) => [id, prog.watchedSeconds])
+    )
+  );
+  const lastReportedRef = useRef<Record<string, number>>(
+    Object.fromEntries(
+      Object.entries(initialProgressMap).map(([id, prog]) => [id, prog.watchedSeconds])
+    )
+  );
+  const [videoDurationSec, setVideoDurationSec] = useState<number>(0);
+  const [playerNotice, setPlayerNotice] = useState<{
+    type: 'warn' | 'success';
+    text: string;
+  } | null>(null);
+
   const [progressSaving, setProgressSaving] = useState(false);
   const [certGenerating, setCertGenerating] = useState(false);
   const [certError, setCertError] = useState('');
   const [downloadingResourceId, setDownloadingResourceId] = useState<string | null>(null);
 
   const currentModule = modules.find((m) => m.id === selectedModuleId) || modules[0];
+  const isAdmin = user.role === 'ADMIN';
+  const currentProgress = currentModule ? progressMap[currentModule.id] : undefined;
+  const isCurrentVideoCompleted = Boolean(currentProgress?.videoCompleted);
+  const isSeekUnlocked = isAdmin || isCurrentVideoCompleted;
+  const currentWatchedPercent = isCurrentVideoCompleted
+    ? 100
+    : videoDurationSec > 0
+      ? Math.min(100, Math.round(((currentProgress?.watchedSeconds || 0) / videoDurationSec) * 100))
+      : 0;
 
   const totalModules = modules.length;
   const completedCount = completedIds.filter((id) => modules.some((m) => m.id === id)).length;
@@ -138,9 +176,52 @@ export function CampusClient({
     };
   }, [currentModule?.id, currentModule?.hasVideo]);
 
+  const sendWatchHeartbeat = async (
+    moduleId: string,
+    currentTime: number,
+    duration: number,
+    ended: boolean
+  ) => {
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    lastReportedRef.current[moduleId] = currentTime;
+
+    try {
+      const res = await fetch('/api/progress/watch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moduleId, currentTime, duration, ended }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      setProgressMap((prev) => ({
+        ...prev,
+        [moduleId]: {
+          watchedSeconds: data.watchedSeconds ?? prev[moduleId]?.watchedSeconds ?? 0,
+          videoCompleted: Boolean(data.videoCompleted),
+          completed: Boolean(data.completed),
+        },
+      }));
+
+      if (Array.isArray(data.completedModuleIds)) {
+        setCompletedIds(data.completedModuleIds);
+      }
+
+      if (data.videoCompleted && ended) {
+        setPlayerNotice({
+          type: 'success',
+          text: '¡Vídeo completado! El módulo se ha marcado como completado automáticamente.',
+        });
+      }
+    } catch {
+      // reintentar en el siguiente latido
+    }
+  };
+
   const handleToggleComplete = async (moduleId: string, nextState: boolean) => {
     setProgressSaving(true);
     setCertError('');
+    setPlayerNotice(null);
     try {
       const res = await fetch('/api/progress', {
         method: 'POST',
@@ -148,9 +229,24 @@ export function CampusClient({
         body: JSON.stringify({ moduleId, completed: nextState }),
       });
       const data = await res.json();
-      if (res.ok && Array.isArray(data.completedModuleIds)) {
+      if (!res.ok) {
+        setPlayerNotice({
+          type: 'warn',
+          text: data.error || 'Debes ver el vídeo completo antes de marcar el módulo.',
+        });
+        return;
+      }
+      if (Array.isArray(data.completedModuleIds)) {
         setCompletedIds(data.completedModuleIds);
       }
+      setProgressMap((prev) => ({
+        ...prev,
+        [moduleId]: {
+          watchedSeconds: prev[moduleId]?.watchedSeconds ?? 0,
+          videoCompleted: prev[moduleId]?.videoCompleted ?? false,
+          completed: nextState,
+        },
+      }));
     } finally {
       setProgressSaving(false);
     }
@@ -321,7 +417,11 @@ export function CampusClient({
                   <button
                     key={mod.id}
                     type="button"
-                    onClick={() => setSelectedModuleId(mod.id)}
+                    onClick={() => {
+                      setSelectedModuleId(mod.id);
+                      setPlayerNotice(null);
+                      setVideoDurationSec(0);
+                    }}
                     className={`w-full px-4 py-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer ${
                       isSelected ? 'bg-indigo-50/80' : 'hover:bg-slate-50'
                     }`}
@@ -437,11 +537,97 @@ export function CampusClient({
                 </div>
               ) : videoUrl ? (
                 <video
+                  ref={videoRef}
                   key={videoUrl}
                   src={videoUrl}
                   controls
                   playsInline
                   preload="metadata"
+                  controlsList="nodownload noplaybackrate"
+                  disablePictureInPicture
+                  onLoadedMetadata={(e) => {
+                    const el = e.currentTarget;
+                    if (Number.isFinite(el.duration) && el.duration > 0) {
+                      setVideoDurationSec(el.duration);
+                    }
+                    const saved = maxWatchedRef.current[currentModule.id] ?? 0;
+                    if (!isSeekUnlocked && saved > 1 && saved < el.duration - 2) {
+                      el.currentTime = saved;
+                    }
+                  }}
+                  onRateChange={(e) => {
+                    const el = e.currentTarget;
+                    if (!isSeekUnlocked && el.playbackRate !== 1) {
+                      el.playbackRate = 1;
+                      setPlayerNotice({
+                        type: 'warn',
+                        text: 'La velocidad está bloqueada en 1x hasta completar el vídeo.',
+                      });
+                    }
+                  }}
+                  onSeeking={(e) => {
+                    const el = e.currentTarget;
+                    if (isSeekUnlocked) return;
+                    const maxWatched = maxWatchedRef.current[currentModule.id] ?? 0;
+                    const check = clampVideoSeek({
+                      targetTime: el.currentTime,
+                      maxWatchedSeconds: maxWatched,
+                      isVideoCompleted: false,
+                    });
+                    if (!check.allowed) {
+                      el.currentTime = check.clampedTime;
+                      setPlayerNotice({
+                        type: 'warn',
+                        text: 'No puedes adelantar el vídeo hasta verlo completo.',
+                      });
+                    }
+                  }}
+                  onTimeUpdate={(e) => {
+                    const el = e.currentTarget;
+                    if (!Number.isFinite(el.duration) || el.duration <= 0) return;
+
+                    const maxWatched = maxWatchedRef.current[currentModule.id] ?? 0;
+                    if (!isSeekUnlocked) {
+                      const check = clampVideoSeek({
+                        targetTime: el.currentTime,
+                        maxWatchedSeconds: maxWatched,
+                        isVideoCompleted: false,
+                      });
+                      if (!check.allowed) {
+                        el.currentTime = check.clampedTime;
+                        return;
+                      }
+                    }
+
+                    if (el.currentTime > maxWatched) {
+                      maxWatchedRef.current[currentModule.id] = el.currentTime;
+                      const prevReported = lastReportedRef.current[currentModule.id] ?? 0;
+                      if (el.currentTime - prevReported >= 5) {
+                        void sendWatchHeartbeat(
+                          currentModule.id,
+                          el.currentTime,
+                          el.duration,
+                          false
+                        );
+                      }
+                    }
+                  }}
+                  onPause={(e) => {
+                    const el = e.currentTarget;
+                    const maxWatched = maxWatchedRef.current[currentModule.id] ?? 0;
+                    void sendWatchHeartbeat(
+                      currentModule.id,
+                      Math.max(el.currentTime, maxWatched),
+                      el.duration,
+                      false
+                    );
+                  }}
+                  onEnded={(e) => {
+                    const el = e.currentTarget;
+                    const duration = Number.isFinite(el.duration) ? el.duration : 0;
+                    maxWatchedRef.current[currentModule.id] = duration;
+                    void sendWatchHeartbeat(currentModule.id, duration, duration, true);
+                  }}
                   className="w-full h-full object-contain bg-black"
                 />
               ) : (
@@ -454,9 +640,26 @@ export function CampusClient({
               )}
             </div>
 
+            {playerNotice && (
+              <div
+                className={`px-6 py-2.5 text-xs font-medium flex items-center gap-2 border-t ${
+                  playerNotice.type === 'success'
+                    ? 'bg-emerald-950/90 text-emerald-200 border-emerald-800'
+                    : 'bg-amber-950/90 text-amber-200 border-amber-800'
+                }`}
+              >
+                {playerNotice.type === 'success' ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+                )}
+                <span>{playerNotice.text}</span>
+              </div>
+            )}
+
             <div className="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4 border-t border-slate-800">
               <div>
-                <div className="flex items-center gap-2 text-xs text-indigo-300 font-semibold">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-indigo-300 font-semibold">
                   <span>Módulo {String(currentModule.number).padStart(2, '0')}</span>
                   <span>•</span>
                   <span className="inline-flex items-center gap-1">
@@ -465,27 +668,56 @@ export function CampusClient({
                   </span>
                   <span>•</span>
                   <span>{currentModule.toolBadge}</span>
+                  {currentModule.hasVideo && !isAdmin && (
+                    <>
+                      <span>•</span>
+                      <span
+                        className={isCurrentVideoCompleted ? 'text-emerald-400' : 'text-amber-300'}
+                      >
+                        {isCurrentVideoCompleted
+                          ? 'Vídeo completado (adelanto desbloqueado)'
+                          : `Visionado bloqueado (${currentWatchedPercent} % visto)`}
+                      </span>
+                    </>
+                  )}
                 </div>
                 <h1 className="text-lg sm:text-xl font-bold mt-1">{currentModule.title}</h1>
               </div>
 
               <button
                 type="button"
-                disabled={progressSaving}
+                disabled={
+                  progressSaving ||
+                  (!isAdmin &&
+                    currentModule.hasVideo &&
+                    !isCurrentCompleted &&
+                    !isCurrentVideoCompleted)
+                }
                 onClick={() => handleToggleComplete(currentModule.id, !isCurrentCompleted)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   isCurrentCompleted
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30'
-                    : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 cursor-pointer'
+                    : !isAdmin && currentModule.hasVideo && !isCurrentVideoCompleted
+                      ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm cursor-pointer'
                 }`}
               >
-                <CheckCircle2 className="h-4 w-4" />
+                {!isAdmin &&
+                currentModule.hasVideo &&
+                !isCurrentCompleted &&
+                !isCurrentVideoCompleted ? (
+                  <Lock className="h-4 w-4" />
+                ) : (
+                  <CheckCircle2 className="h-4 w-4" />
+                )}
                 <span>
                   {progressSaving
                     ? 'Guardando...'
                     : isCurrentCompleted
                       ? 'Módulo completado'
-                      : 'Marcar como completado'}
+                      : !isAdmin && currentModule.hasVideo && !isCurrentVideoCompleted
+                        ? 'Completa el vídeo para finalizar'
+                        : 'Marcar como completado'}
                 </span>
               </button>
             </div>

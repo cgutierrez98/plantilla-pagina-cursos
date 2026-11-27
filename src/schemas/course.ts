@@ -31,6 +31,13 @@ export const progressSchema = z.object({
   completed: z.boolean(),
 });
 
+export const videoWatchSchema = z.object({
+  moduleId: z.string().min(1),
+  currentTime: z.number().min(0),
+  duration: z.number().positive(),
+  ended: z.boolean().optional(),
+});
+
 export const automationUpdateSchema = z.object({
   enabled: z.boolean().optional(),
   subject: z.string().trim().min(3).optional(),

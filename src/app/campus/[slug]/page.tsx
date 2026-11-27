@@ -7,6 +7,7 @@ import {
   CampusClient,
   type CampusCertificateDTO,
   type CampusModuleDTO,
+  type CampusModuleProgressDTO,
 } from '@/components/CampusClient';
 
 export const dynamic = 'force-dynamic';
@@ -86,11 +87,24 @@ export default async function CampusCourseSlugPage({
   const progressRows = await prisma.moduleProgress.findMany({
     where: {
       userId: session.user.id,
-      completed: true,
       moduleId: { in: course.modules.map((m) => m.id) },
     },
-    select: { moduleId: true },
+    select: {
+      moduleId: true,
+      watchedSeconds: true,
+      videoCompleted: true,
+      completed: true,
+    },
   });
+
+  const initialProgressMap: Record<string, CampusModuleProgressDTO> = {};
+  for (const row of progressRows) {
+    initialProgressMap[row.moduleId] = {
+      watchedSeconds: row.watchedSeconds,
+      videoCompleted: row.videoCompleted,
+      completed: row.completed,
+    };
+  }
 
   const certificateRecord = await prisma.certificate.findUnique({
     where: {
@@ -142,7 +156,8 @@ export default async function CampusCourseSlugPage({
       courseTitle={course.title}
       enrolledCourses={enrollments.map((e) => e.course)}
       modules={modules}
-      initialCompletedModuleIds={progressRows.map((p) => p.moduleId)}
+      initialCompletedModuleIds={progressRows.filter((p) => p.completed).map((p) => p.moduleId)}
+      initialProgressMap={initialProgressMap}
       initialCertificate={initialCertificate}
     />
   );

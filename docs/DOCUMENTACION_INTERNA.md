@@ -234,7 +234,8 @@ Los buckets `course-materials` y `certificates` se crean con política `private`
 | `GET/PATCH`    | `/api/profile`                            | Autenticado          | Lee y actualiza nombre completo y contraseña del alumno (`/campus/perfil`).                                         |
 | `GET`          | `/api/materials/video/[moduleId]`         | Matriculado / Admin  | Devuelve Presigned URL (15 min) del vídeo MP4 en MinIO.                                                             |
 | `GET`          | `/api/materials/resource/[resourceId]`    | Matriculado / Admin  | Devuelve Presigned URL (15 min, `attachment`) del PDF en MinIO.                                                     |
-| `POST`         | `/api/progress`                           | Matriculado / Admin  | Marca/desmarca `completed` en `ModuleProgress` y devuelve porcentaje actualizado.                                   |
+| `POST`         | `/api/progress`                           | Matriculado / Admin  | Marca/desmarca `completed` en `ModuleProgress` (exige `videoCompleted: true` si el módulo tiene vídeo).             |
+| `POST`         | `/api/progress/watch`                     | Matriculado / Admin  | Registra latidos de visionado (`watchedSeconds`), aplica tope anti-spoofing y autocompleta al >= 95 % o `ended`.    |
 | `POST`         | `/api/certificates/generate`              | Matriculado 100 %    | Genera PDF en MinIO, registra `Certificate`, envía email adjunto y devuelve URL.                                    |
 | `GET`          | `/api/certificates/[code]/download`       | Dueño / Admin        | Devuelve nueva Presigned URL del diploma PDF.                                                                       |
 | `GET/POST`     | `/api/admin/modules`                      | `ADMIN`              | Lista todos los módulos (incl. ocultos) / crea nuevo módulo.                                                        |
