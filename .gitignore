@@ -1,0 +1,26 @@
+# Dependencias y build de Next.js
+node_modules/
+.next/
+out/
+build/
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno y secretos locales (NUNCA subir a Git)
+.env
+.env.*
+!.env.example
+
+# Certificados y claves privadas
+*.pem
+*.key
+*.p12
+*.crt
+
+# Logs y archivos temporales del sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+coverage/
+.vercel/
