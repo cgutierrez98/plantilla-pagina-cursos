@@ -1,17 +1,19 @@
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Clock, Cpu, Mail } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, Cpu, Mail, ShieldAlert } from 'lucide-react';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { formatEur } from '@/lib/course-content';
+import { maskEmail } from '@/lib/upload-validation';
+import { CheckoutAutoRefresh } from '@/components/CheckoutAutoRefresh';
 
 export const dynamic = 'force-dynamic';
 
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
-  searchParams: Promise<{ orderId?: string }>;
+  searchParams: Promise<{ orderId?: string; session_id?: string }>;
 }) {
-  const { orderId } = await searchParams;
+  const { orderId, session_id: sessionId } = await searchParams;
   const session = await auth();
 
   const order = orderId
@@ -21,19 +23,32 @@ export default async function CheckoutSuccessPage({
       })
     : null;
 
-  const isPaid = order?.status === 'PAID';
+  const isOwner = Boolean(session?.user?.id && order && session.user.id === order.userId);
+  const hasMatchingSession = Boolean(
+    sessionId && order?.stripeSessionId && order.stripeSessionId === sessionId
+  );
+  const canViewOrder = Boolean(order && (isOwner || hasMatchingSession));
+  const isPaid = canViewOrder && order?.status === 'PAID';
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      {canViewOrder && order && order.status === 'PENDING' && (
+        <CheckoutAutoRefresh orderId={order.id} sessionId={sessionId} />
+      )}
+
       <div className="max-w-lg w-full bg-white rounded-2xl border border-slate-200 shadow-lg p-8 text-center space-y-6">
         <div className="flex justify-center">
-          {isPaid ? (
+          {!canViewOrder ? (
+            <div className="h-16 w-16 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center">
+              <ShieldAlert className="h-9 w-9" />
+            </div>
+          ) : isPaid ? (
             <div className="h-16 w-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="h-10 w-10" />
             </div>
           ) : (
             <div className="h-16 w-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Clock className="h-10 w-10" />
+              <Clock className="h-10 w-10 animate-pulse" />
             </div>
           )}
         </div>
@@ -44,22 +59,35 @@ export default async function CheckoutSuccessPage({
             <span>Academia Nexa IA</span>
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900">
-            {isPaid ? '¡Matrícula confirmada con éxito!' : 'Confirmando tu pago con Stripe...'}
+            {!canViewOrder
+              ? 'Comprueba tu acceso'
+              : isPaid
+                ? '¡Matrícula confirmada con éxito!'
+                : 'Confirmando tu pago con Stripe...'}
           </h1>
           <p className="text-sm text-slate-600">
-            {isPaid && order
-              ? `Hemos activado tu acceso completo a "${order.course.title}" por ${formatEur(
-                  order.amountCents
-                )} (IVA incluido).`
-              : 'Tu pedido se está validando mediante webhook. Recarga en unos segundos si aún aparece pendiente.'}
+            {!canViewOrder
+              ? 'Inicia sesión con tu cuenta de alumno para ver el estado de tu pedido o entrar directamente al Aula Virtual.'
+              : isPaid && order
+                ? `Hemos activado tu acceso completo a "${order.course.title}" por ${formatEur(
+                    order.amountCents
+                  )} (IVA incluido).`
+                : 'Tu pedido se está validando mediante webhook. Esta pantalla se actualizará automáticamente en unos segundos.'}
           </p>
         </div>
 
-        {order && (
+        {canViewOrder && order && (
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-left text-xs text-slate-600 space-y-1.5">
-            <p>
-              <strong>Alumno:</strong> {order.user.name} ({order.user.email})
-            </p>
+            {isOwner && (
+              <p>
+                <strong>Alumno:</strong> {order.user.name} ({order.user.email})
+              </p>
+            )}
+            {!isOwner && (
+              <p>
+                <strong>Cuenta asociada:</strong> {maskEmail(order.user.email)}
+              </p>
+            )}
             <p>
               <strong>Referencia:</strong> {order.id}
             </p>

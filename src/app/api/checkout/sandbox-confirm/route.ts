@@ -82,7 +82,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      redirectUrl: `/checkout/exito?orderId=${order.id}`,
+      redirectUrl: `/checkout/exito?orderId=${order.id}&session_id=${encodeURIComponent(sessionId)}`,
     });
   } catch (err) {
     console.error('[SandboxConfirm] Error:', err);

@@ -22,6 +22,8 @@ export const updateModuleSchema = z.object({
   exerciseInstructions: z.string().trim().min(5).optional(),
   toolBadge: z.string().trim().optional(),
   published: z.boolean().optional(),
+  videoKey: z.string().trim().min(1).optional(),
+  videoFilename: z.string().trim().min(1).optional(),
 });
 
 export const progressSchema = z.object({

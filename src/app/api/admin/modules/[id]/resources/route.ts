@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
 import { MATERIALS_BUCKET, uploadObject } from '@/lib/s3';
+import { validatePdfFile } from '@/lib/upload-validation';
 import { formatBytesLabel } from '@/services/course.service';
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -23,16 +24,24 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: 'Debes seleccionar un archivo PDF o recurso' },
+        { error: 'Debes seleccionar un archivo PDF válido' },
         { status: 400 }
       );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
+    const validation = validatePdfFile(
+      { name: file.name, type: file.type, size: file.size },
+      buffer
+    );
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
+    }
+
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const fileKey = `pdfs/${Date.now()}-${safeName}`;
 
-    await uploadObject(MATERIALS_BUCKET, fileKey, buffer, file.type || 'application/pdf');
+    await uploadObject(MATERIALS_BUCKET, fileKey, buffer, 'application/pdf');
 
     const resource = await prisma.resource.create({
       data: {
@@ -42,7 +51,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         filename: file.name,
         fileKey,
         sizeLabel: formatBytesLabel(buffer.length),
-        mimeType: file.type || 'application/pdf',
+        mimeType: 'application/pdf',
       },
     });
 

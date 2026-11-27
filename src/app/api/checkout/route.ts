@@ -2,11 +2,16 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rate-limit';
 import { isLiveStripeConfigured, isSandboxCheckoutEnabled, stripe } from '@/lib/stripe';
 import { checkoutSchema } from '@/schemas/checkout';
 import { calculateVatBreakdown } from '@/services/order.service';
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`checkout:${ip}`, { limit: 15, windowMs: 15 * 60 * 1000 });
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+
   try {
     const session = await auth();
     const body = await request.json();
@@ -18,10 +23,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const course = await prisma.course.findFirst({
-      where: { published: true },
-      orderBy: { createdAt: 'asc' },
-    });
+    const course = parsed.data.courseSlug
+      ? await prisma.course.findFirst({
+          where: { slug: parsed.data.courseSlug, published: true },
+        })
+      : await prisma.course.findFirst({
+          where: { published: true },
+          orderBy: { createdAt: 'asc' },
+        });
 
     if (!course) {
       return NextResponse.json({ error: 'Curso no disponible actualmente' }, { status: 404 });
@@ -40,28 +49,38 @@ export async function POST(request: Request) {
         );
       }
 
-      user = await prisma.user.findUnique({ where: { email } });
-
-      if (!user) {
-        if (!parsed.data.name || !parsed.data.password) {
-          return NextResponse.json(
-            {
-              error:
-                'Introduce tu nombre completo y una contraseña (mín. 8 caracteres) para crear tu cuenta de alumno',
-            },
-            { status: 400 }
-          );
-        }
-        const passwordHash = await bcrypt.hash(parsed.data.password, 10);
-        user = await prisma.user.create({
-          data: {
-            name: parsed.data.name,
-            email,
-            passwordHash,
-            role: 'STUDENT',
+      const existingUser = await prisma.user.findUnique({ where: { email } });
+      if (existingUser) {
+        return NextResponse.json(
+          {
+            error:
+              'Ya existe una cuenta registrada con este correo. Inicia sesión primero para asociar la compra de forma segura.',
+            code: 'ACCOUNT_EXISTS',
+            loginUrl: `/login?callbackUrl=${encodeURIComponent(`/checkout?course=${course.slug}`)}`,
           },
-        });
+          { status: 409 }
+        );
       }
+
+      if (!parsed.data.name || !parsed.data.password) {
+        return NextResponse.json(
+          {
+            error:
+              'Introduce tu nombre completo y una contraseña (mín. 8 caracteres) para crear tu cuenta de alumno',
+          },
+          { status: 400 }
+        );
+      }
+
+      const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+      user = await prisma.user.create({
+        data: {
+          name: parsed.data.name,
+          email,
+          passwordHash,
+          role: 'STUDENT',
+        },
+      });
     }
 
     const existingEnrollment = await prisma.enrollment.findUnique({
@@ -125,7 +144,7 @@ export async function POST(request: Request) {
           courseId: course.id,
         },
         success_url: `${appUrl}/checkout/exito?orderId=${order.id}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${appUrl}/checkout?cancelled=1`,
+        cancel_url: `${appUrl}/checkout?course=${course.slug}&cancelled=1`,
       });
 
       await prisma.order.update({

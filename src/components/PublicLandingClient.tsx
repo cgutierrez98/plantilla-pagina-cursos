@@ -42,6 +42,12 @@ export interface PublicModuleDTO {
 
 interface PublicLandingClientProps {
   modules: PublicModuleDTO[];
+  course?: {
+    slug: string;
+    title: string;
+    subtitle: string;
+    priceFormatted: string;
+  };
   sessionUser: {
     name?: string | null;
     email?: string | null;
@@ -52,9 +58,17 @@ interface PublicLandingClientProps {
 
 export function PublicLandingClient({
   modules,
+  course,
   sessionUser,
   hasEnrollment,
 }: PublicLandingClientProps) {
+  const activeCourseTitle = course?.title || COURSE_CONFIG.courseTitle;
+  const activeSubtitle = course?.subtitle || COURSE_CONFIG.subtitle;
+  const activePriceFormatted = course?.priceFormatted || COURSE_CONFIG.priceFormatted;
+  const checkoutHref = course?.slug
+    ? `/checkout?course=${encodeURIComponent(course.slug)}`
+    : '/checkout';
+  const campusHref = course?.slug ? `/campus/${encodeURIComponent(course.slug)}` : '/campus';
   const [openModuleId, setOpenModuleId] = useState<string | null>(modules[0]?.id ?? null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -175,10 +189,10 @@ export function PublicLandingClient({
             </Link>
             {!hasEnrollment && (
               <Link
-                href="/checkout"
+                href={checkoutHref}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-600/20 transition-all"
               >
-                <span>Comprar ({COURSE_CONFIG.priceFormatted})</span>
+                <span>Comprar ({activePriceFormatted})</span>
               </Link>
             )}
           </div>
@@ -195,11 +209,11 @@ export function PublicLandingClient({
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.12]">
-              {COURSE_CONFIG.courseTitle}
+              {activeCourseTitle}
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-              {COURSE_CONFIG.subtitle}
+              {activeSubtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 text-sm text-slate-700">
@@ -223,7 +237,7 @@ export function PublicLandingClient({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
               {hasEnrollment ? (
                 <Link
-                  href="/campus"
+                  href={campusHref}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/25 transition-all"
                 >
                   <span>Entrar a mi Aula Virtual</span>
@@ -231,10 +245,10 @@ export function PublicLandingClient({
                 </Link>
               ) : (
                 <Link
-                  href="/checkout"
+                  href={checkoutHref}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/25 transition-all"
                 >
-                  <span>Comprar Curso ({COURSE_CONFIG.priceFormatted})</span>
+                  <span>Comprar Curso ({activePriceFormatted})</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               )}
@@ -316,7 +330,7 @@ export function PublicLandingClient({
 
                 <div className="relative z-10 space-y-2">
                   <Link
-                    href={hasEnrollment ? '/campus' : '/checkout'}
+                    href={hasEnrollment ? campusHref : checkoutHref}
                     className="inline-flex items-center gap-2 text-xs text-indigo-200 hover:text-white transition-colors"
                   >
                     <span className="h-9 w-9 rounded-full bg-white/20 backdrop-blur flex items-center justify-center border border-white/30">
@@ -335,13 +349,13 @@ export function PublicLandingClient({
                   <p className="text-xs text-slate-500">Pago único transparente</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-extrabold text-slate-900">
-                      {COURSE_CONFIG.priceFormatted}
+                      {activePriceFormatted}
                     </span>
                     <span className="text-xs text-slate-500">IVA 21 % incluido</span>
                   </div>
                 </div>
                 <Link
-                  href={hasEnrollment ? '/campus' : '/checkout'}
+                  href={hasEnrollment ? campusHref : checkoutHref}
                   className="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors"
                 >
                   {hasEnrollment ? 'Ir al Aula' : 'Matricularme ahora'}
@@ -504,9 +518,7 @@ export function PublicLandingClient({
           <div className="md:col-span-5 bg-white text-slate-900 rounded-2xl p-6 shadow-2xl space-y-4">
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-semibold text-slate-500">Pago único</span>
-              <span className="text-3xl font-extrabold text-slate-900">
-                {COURSE_CONFIG.priceFormatted}
-              </span>
+              <span className="text-3xl font-extrabold text-slate-900">{activePriceFormatted}</span>
             </div>
             <p className="text-xs text-slate-500">
               IVA del 21 % incluido ({COURSE_CONFIG.basePriceFormatted} base +{' '}
@@ -527,7 +539,7 @@ export function PublicLandingClient({
               </li>
             </ul>
             <Link
-              href={hasEnrollment ? '/campus' : '/checkout'}
+              href={hasEnrollment ? campusHref : checkoutHref}
               className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors"
             >
               <Lock className="h-4 w-4" />

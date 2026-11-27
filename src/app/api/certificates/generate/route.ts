@@ -3,13 +3,17 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { CertificateIssueError, issueOrRetrieveCertificate } from '@/services/certificate.service';
 
-export async function POST() {
+export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: 'Debes iniciar sesión' }, { status: 401 });
   }
 
   try {
+    const body = await request.json().catch(() => ({}));
+    const courseId =
+      typeof body?.courseId === 'string' && body.courseId.trim() ? body.courseId.trim() : undefined;
+
     const user = await prisma.user.findUnique({ where: { id: session.user.id } });
     if (!user) {
       return NextResponse.json({ error: 'Usuario no encontrado' }, { status: 404 });
@@ -20,6 +24,7 @@ export async function POST() {
       userName: user.name,
       userEmail: user.email,
       userRole: user.role,
+      courseId,
     });
 
     return NextResponse.json(result);

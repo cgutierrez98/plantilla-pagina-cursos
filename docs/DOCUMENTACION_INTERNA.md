@@ -219,30 +219,33 @@ Los buckets `course-materials` y `certificates` se crean con política `private`
 
 ## 6. Catálogo de Endpoints API
 
-| Método         | Ruta                                      | Acceso              | Descripción                                                                       |
-| :------------- | :---------------------------------------- | :------------------ | :-------------------------------------------------------------------------------- |
-| `GET`          | `/api/health`                             | Público             | Healthcheck de Docker; ejecuta `SELECT 1` contra PostgreSQL (`200` / `503`).      |
-| `GET/POST`     | `/api/auth/[...nextauth]`                 | Público             | Endpoints internos de Auth.js v5 (CSRF, callback credentials, session, signout).  |
-| `POST`         | `/api/auth/register`                      | Público             | Registro de alumno (`name`, `email`, `password >= 8`), validado con Zod.          |
-| `POST`         | `/api/auth/forgot-password`               | Público             | Genera token SHA-256 (1h) y envía correo de restablecimiento.                     |
-| `POST`         | `/api/auth/reset-password`                | Público             | Valida token y actualiza contraseña.                                              |
-| `POST`         | `/api/contact`                            | Público             | Persiste `ContactMessage` y envía acuse de recibo SMTP.                           |
-| `POST`         | `/api/checkout`                           | Público / Auth      | Crea usuario (si nuevo) + `Order` `PENDING` y devuelve URL de Stripe o Sandbox.   |
-| `POST`         | `/api/checkout/sandbox-confirm`           | Solo Sandbox        | Emite evento Stripe firmado con HMAC contra `/api/webhooks/stripe`.               |
-| `POST`         | `/api/webhooks/stripe`                    | Firma Stripe        | Verifica `stripe-signature` y ejecuta `fulfillPaidOrder()`.                       |
-| `GET`          | `/api/materials/video/[moduleId]`         | Matriculado / Admin | Devuelve Presigned URL (15 min) del vídeo MP4 en MinIO.                           |
-| `GET`          | `/api/materials/resource/[resourceId]`    | Matriculado / Admin | Devuelve Presigned URL (15 min, `attachment`) del PDF en MinIO.                   |
-| `POST`         | `/api/progress`                           | Matriculado / Admin | Marca/desmarca `completed` en `ModuleProgress` y devuelve porcentaje actualizado. |
-| `POST`         | `/api/certificates/generate`              | Matriculado 100 %   | Genera PDF en MinIO, registra `Certificate`, envía email adjunto y devuelve URL.  |
-| `GET`          | `/api/certificates/[code]/download`       | Dueño / Admin       | Devuelve nueva Presigned URL del diploma PDF.                                     |
-| `GET/POST`     | `/api/admin/modules`                      | `ADMIN`             | Lista todos los módulos (incl. ocultos) / crea nuevo módulo.                      |
-| `PATCH/DELETE` | `/api/admin/modules/[id]`                 | `ADMIN`             | Edita metadatos o publicación / elimina módulo.                                   |
-| `POST`         | `/api/admin/modules/[id]/video`           | `ADMIN`             | Sube vídeo (`multipart/form-data`) a MinIO y actualiza `videoKey`.                |
-| `POST`         | `/api/admin/modules/[id]/resources`       | `ADMIN`             | Sube manual PDF (`multipart/form-data`) a MinIO y crea `Resource`.                |
-| `DELETE`       | `/api/admin/resources/[id]`               | `ADMIN`             | Elimina objeto de MinIO y registro de `Resource`.                                 |
-| `PATCH`        | `/api/admin/automations/[key]`            | `ADMIN`             | Activa/pausa automatización o edita asunto.                                       |
-| `PATCH`        | `/api/admin/contact/[id]`                 | `ADMIN`             | Marca consulta web como leída/no leída.                                           |
-| `GET`          | `/api/admin/export?type=students\|orders` | `ADMIN`             | Exporta CSV UTF-8 con BOM separado por `;` (compatible con Excel en España).      |
+| Método         | Ruta                                      | Acceso               | Descripción                                                                                                         |
+| :------------- | :---------------------------------------- | :------------------- | :------------------------------------------------------------------------------------------------------------------ |
+| `GET`          | `/api/health`                             | Público              | Healthcheck de Docker; ejecuta `SELECT 1` contra PostgreSQL (`200` / `503`).                                        |
+| `GET/POST`     | `/api/auth/[...nextauth]`                 | Público              | Endpoints internos de Auth.js v5 (CSRF, callback credentials, session, signout).                                    |
+| `POST`         | `/api/auth/register`                      | Público              | Registro de alumno (`name`, `email`, `password >= 8`), validado con Zod.                                            |
+| `POST`         | `/api/auth/forgot-password`               | Público              | Genera token SHA-256 (1h) y envía correo de restablecimiento.                                                       |
+| `POST`         | `/api/auth/reset-password`                | Público              | Valida token y actualiza contraseña.                                                                                |
+| `POST`         | `/api/contact`                            | Público              | Persiste `ContactMessage` y envía acuse de recibo SMTP.                                                             |
+| `POST`         | `/api/checkout`                           | Público / Auth       | Crea usuario (si nuevo; `409` si cuenta ya existe) + `Order` `PENDING` y devuelve URL Stripe o Sandbox.             |
+| `GET`          | `/api/checkout/status`                    | Dueño / `session_id` | Consulta estado del pedido (`PENDING` / `PAID`) para auto-refresco tras pago.                                       |
+| `POST`         | `/api/checkout/sandbox-confirm`           | Solo Sandbox         | Emite evento Stripe firmado con HMAC contra `/api/webhooks/stripe`.                                                 |
+| `POST`         | `/api/webhooks/stripe`                    | Firma Stripe         | Verifica `stripe-signature` y procesa `checkout.session.completed`, `charge.refunded` y `checkout.session.expired`. |
+| `GET/PATCH`    | `/api/profile`                            | Autenticado          | Lee y actualiza nombre completo y contraseña del alumno (`/campus/perfil`).                                         |
+| `GET`          | `/api/materials/video/[moduleId]`         | Matriculado / Admin  | Devuelve Presigned URL (15 min) del vídeo MP4 en MinIO.                                                             |
+| `GET`          | `/api/materials/resource/[resourceId]`    | Matriculado / Admin  | Devuelve Presigned URL (15 min, `attachment`) del PDF en MinIO.                                                     |
+| `POST`         | `/api/progress`                           | Matriculado / Admin  | Marca/desmarca `completed` en `ModuleProgress` y devuelve porcentaje actualizado.                                   |
+| `POST`         | `/api/certificates/generate`              | Matriculado 100 %    | Genera PDF en MinIO, registra `Certificate`, envía email adjunto y devuelve URL.                                    |
+| `GET`          | `/api/certificates/[code]/download`       | Dueño / Admin        | Devuelve nueva Presigned URL del diploma PDF.                                                                       |
+| `GET/POST`     | `/api/admin/modules`                      | `ADMIN`              | Lista todos los módulos (incl. ocultos) / crea nuevo módulo.                                                        |
+| `PATCH/DELETE` | `/api/admin/modules/[id]`                 | `ADMIN`              | Edita metadatos/publicación o elimina módulo junto con sus objetos en MinIO.                                        |
+| `POST`         | `/api/admin/modules/[id]/video`           | `ADMIN`              | Valida MP4/WebM (máx. 500 MB), sube a MinIO y limpia el vídeo anterior huérfano.                                    |
+| `POST`         | `/api/admin/modules/[id]/video/presign`   | `ADMIN`              | Emite Presigned PUT URL (15 min) para subida directa navegador -> S3/MinIO.                                         |
+| `POST`         | `/api/admin/modules/[id]/resources`       | `ADMIN`              | Valida cabecera `%PDF` (máx. 25 MB), sube a MinIO y crea `Resource`.                                                |
+| `DELETE`       | `/api/admin/resources/[id]`               | `ADMIN`              | Elimina objeto de MinIO y registro de `Resource`.                                                                   |
+| `PATCH`        | `/api/admin/automations/[key]`            | `ADMIN`              | Activa/pausa automatización o edita asunto.                                                                         |
+| `PATCH`        | `/api/admin/contact/[id]`                 | `ADMIN`              | Marca consulta web como leída/no leída.                                                                             |
+| `GET`          | `/api/admin/export?type=students\|orders` | `ADMIN`              | Exporta CSV UTF-8 con BOM separado por `;` (compatible con Excel en España).                                        |
 
 ---
 

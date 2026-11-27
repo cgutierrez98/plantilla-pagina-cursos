@@ -58,7 +58,9 @@ interface CampusClientProps {
     email: string;
     role: string;
   };
+  courseId: string;
   courseTitle: string;
+  enrolledCourses?: Array<{ slug: string; title: string }>;
   modules: CampusModuleDTO[];
   initialCompletedModuleIds: string[];
   initialCertificate: CampusCertificateDTO | null;
@@ -66,7 +68,9 @@ interface CampusClientProps {
 
 export function CampusClient({
   user,
+  courseId,
   courseTitle,
+  enrolledCourses = [],
   modules,
   initialCompletedModuleIds,
   initialCertificate,
@@ -169,7 +173,11 @@ export function CampusClient({
     setCertError('');
     setCertGenerating(true);
     try {
-      const res = await fetch('/api/certificates/generate', { method: 'POST' });
+      const res = await fetch('/api/certificates/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ courseId }),
+      });
       const data = await res.json();
       if (!res.ok) {
         setCertError(data.error || 'No se pudo generar el diploma');
@@ -239,6 +247,31 @@ export function CampusClient({
                 />
               </div>
             </div>
+
+            {enrolledCourses.length > 1 && (
+              <div className="hidden lg:flex items-center gap-1.5">
+                {enrolledCourses.map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`/campus/${c.slug}`}
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold ${
+                      c.title === courseTitle
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {c.title.slice(0, 20)}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <Link
+              href="/campus/perfil"
+              className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200"
+            >
+              Mi Perfil
+            </Link>
 
             {user.role === 'ADMIN' && (
               <Link

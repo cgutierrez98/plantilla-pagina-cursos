@@ -11,12 +11,14 @@ function CheckoutInner() {
   const { data: session } = useSession();
   const searchParams = useSearchParams();
   const cancelled = searchParams.get('cancelled') === '1';
+  const courseSlug = searchParams.get('course') || undefined;
 
   const [name, setName] = useState(session?.user?.name || '');
   const [email, setEmail] = useState(session?.user?.email || '');
   const [password, setPassword] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(true);
   const [error, setError] = useState('');
+  const [loginPromptUrl, setLoginPromptUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const isLoggedIn = Boolean(session?.user?.email);
@@ -24,6 +26,7 @@ function CheckoutInner() {
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setLoginPromptUrl(null);
 
     if (!acceptTerms) {
       setError('Debes aceptar las Condiciones de Contratación y la Política de Privacidad.');
@@ -37,17 +40,21 @@ function CheckoutInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
           isLoggedIn
-            ? {}
+            ? { ...(courseSlug ? { courseSlug } : {}) }
             : {
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
                 password,
+                ...(courseSlug ? { courseSlug } : {}),
               }
         ),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'No se pudo iniciar el pago.');
+        if (data.code === 'ACCOUNT_EXISTS' && data.loginUrl) {
+          setLoginPromptUrl(data.loginUrl);
+        }
         setLoading(false);
         return;
       }
@@ -105,8 +112,16 @@ function CheckoutInner() {
             </div>
 
             {error && (
-              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-                {error}
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 space-y-2">
+                <p>{error}</p>
+                {loginPromptUrl && (
+                  <Link
+                    href={loginPromptUrl}
+                    className="inline-block text-xs font-bold text-indigo-700 underline"
+                  >
+                    Iniciar sesión con mi cuenta ahora
+                  </Link>
+                )}
               </div>
             )}
 

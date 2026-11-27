@@ -107,3 +107,18 @@ export async function getPresignedDownloadUrl(
     expiresIn: options?.expiresIn ?? 900,
   });
 }
+
+export async function getPresignedUploadUrl(
+  bucket: string,
+  key: string,
+  contentType: string,
+  expiresIn = 900
+): Promise<string> {
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ContentType: contentType,
+  });
+
+  return getSignedUrl(s3PublicSigner, command, { expiresIn });
+}

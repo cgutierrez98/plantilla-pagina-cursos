@@ -89,3 +89,48 @@ export async function fulfillPaidOrder(params: {
 
   return updatedOrder;
 }
+
+/**
+ * Procesa un reembolso desde Stripe (`charge.refunded`):
+ * marca el pedido como REFUNDED y revoca la matrícula correspondiente.
+ */
+export async function refundOrderByPaymentIntent(paymentIntentId: string) {
+  const order = await prisma.order.findFirst({
+    where: { stripePaymentIntentId: paymentIntentId },
+  });
+
+  if (!order || order.status === 'REFUNDED') {
+    return order;
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.order.update({
+      where: { id: order.id },
+      data: { status: 'REFUNDED' },
+    });
+
+    await tx.enrollment.deleteMany({
+      where: {
+        userId: order.userId,
+        courseId: order.courseId,
+      },
+    });
+
+    return updated;
+  });
+}
+
+/**
+ * Marca como FAILED un pedido PENDING cuya sesión Stripe expiró (`checkout.session.expired`).
+ */
+export async function expireOrderBySessionId(stripeSessionId: string) {
+  return prisma.order.updateMany({
+    where: {
+      stripeSessionId,
+      status: 'PENDING',
+    },
+    data: {
+      status: 'FAILED',
+    },
+  });
+}

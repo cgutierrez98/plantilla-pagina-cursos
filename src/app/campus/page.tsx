@@ -41,14 +41,12 @@ export default async function CampusPage() {
     );
   }
 
-  const enrollment = await prisma.enrollment.findUnique({
-    where: {
-      userId_courseId: {
-        userId: session.user.id,
-        courseId: course.id,
-      },
-    },
+  const enrollments = await prisma.enrollment.findMany({
+    where: { userId: session.user.id },
+    include: { course: { select: { slug: true, title: true } } },
   });
+
+  const enrollment = enrollments.find((e) => e.courseId === course.id);
 
   if (!enrollment && session.user.role !== 'ADMIN') {
     return (
@@ -72,7 +70,7 @@ export default async function CampusPage() {
           </div>
           <div className="flex flex-col gap-2.5">
             <Link
-              href="/checkout"
+              href={`/checkout?course=${course.slug}`}
               className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700"
             >
               <span>Matricularme ahora (29,99 €)</span>
@@ -88,7 +86,11 @@ export default async function CampusPage() {
   }
 
   const progressRows = await prisma.moduleProgress.findMany({
-    where: { userId: session.user.id, completed: true },
+    where: {
+      userId: session.user.id,
+      completed: true,
+      moduleId: { in: course.modules.map((m) => m.id) },
+    },
     select: { moduleId: true },
   });
 
@@ -138,7 +140,9 @@ export default async function CampusPage() {
         email: session.user.email || '',
         role: session.user.role,
       }}
+      courseId={course.id}
       courseTitle={course.title}
+      enrolledCourses={enrollments.map((e) => e.course)}
       modules={modules}
       initialCompletedModuleIds={progressRows.map((p) => p.moduleId)}
       initialCertificate={initialCertificate}

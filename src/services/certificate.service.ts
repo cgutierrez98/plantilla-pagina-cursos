@@ -21,11 +21,15 @@ export async function issueOrRetrieveCertificate(params: {
   userName: string;
   userEmail: string;
   userRole: Role;
+  courseId?: string;
 }) {
-  const course = await prisma.course.findFirst({
-    where: { published: true },
-    orderBy: { createdAt: 'asc' },
-  });
+  const course = params.courseId
+    ? await prisma.course.findUnique({ where: { id: params.courseId } })
+    : await prisma.course.findFirst({
+        where: { published: true },
+        orderBy: { createdAt: 'asc' },
+      });
+
   if (!course) {
     throw new CertificateIssueError('Curso no encontrado', 404);
   }

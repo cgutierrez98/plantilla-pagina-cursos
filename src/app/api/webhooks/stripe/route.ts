@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type Stripe from 'stripe';
 import { fulfillPaidOrder, stripe } from '@/lib/stripe';
+import { expireOrderBySessionId, refundOrderByPaymentIntent } from '@/services/order.service';
 
 export const dynamic = 'force-dynamic';
 
@@ -47,6 +48,21 @@ export async function POST(request: Request) {
             ? session.payment_intent
             : (session.payment_intent?.id ?? null),
       });
+    } else if (event.type === 'charge.refunded') {
+      const charge = event.data.object as Stripe.Charge;
+      const paymentIntentId =
+        typeof charge.payment_intent === 'string'
+          ? charge.payment_intent
+          : (charge.payment_intent?.id ?? null);
+
+      if (paymentIntentId) {
+        await refundOrderByPaymentIntent(paymentIntentId);
+      }
+    } else if (event.type === 'checkout.session.expired') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      if (session.id) {
+        await expireOrderBySessionId(session.id);
+      }
     }
 
     return NextResponse.json({ received: true });

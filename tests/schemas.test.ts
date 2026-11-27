@@ -7,6 +7,7 @@ import {
   progressSchema,
   updateModuleSchema,
 } from '@/schemas/course';
+import { updateProfileSchema } from '@/schemas/profile';
 
 describe('Zod Schemas', () => {
   it('valida el registro de alumnos con contraseña segura', () => {
@@ -47,6 +48,7 @@ describe('Zod Schemas', () => {
         name: 'Carlos',
         email: 'carlos@correo.es',
         password: 'Password123!',
+        courseSlug: 'ia-generativa-profesional',
       }).success
     ).toBe(true);
     expect(sandboxConfirmSchema.safeParse({ orderId: '' }).success).toBe(false);
@@ -74,5 +76,22 @@ describe('Zod Schemas', () => {
         message: 'Corto',
       }).success
     ).toBe(false);
+  });
+
+  it('valida actualización de perfil exigiendo contraseña actual si se cambia la contraseña', () => {
+    expect(updateProfileSchema.safeParse({ name: 'Carlos Mendoza' }).success).toBe(true);
+    expect(
+      updateProfileSchema.safeParse({
+        name: 'Carlos Mendoza',
+        newPassword: 'NewPassword123!',
+      }).success
+    ).toBe(false);
+    expect(
+      updateProfileSchema.safeParse({
+        name: 'Carlos Mendoza',
+        currentPassword: 'OldPassword123!',
+        newPassword: 'NewPassword123!',
+      }).success
+    ).toBe(true);
   });
 });
