@@ -1,14 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAdminSession } from '@/lib/admin-guard';
 import { prisma } from '@/lib/prisma';
-
-function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = String(value ?? '');
-  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
+import { escapeCsvCell } from '@/lib/sanitize';
 
 export async function GET(request: Request) {
   const { errorResponse } = await requireAdminSession();

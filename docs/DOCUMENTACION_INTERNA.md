@@ -64,6 +64,10 @@ flowchart LR
     │   ├── mailer.ts                  # Nodemailer + plantillas HTML + registro en EmailLog
     │   ├── stripe.ts                  # SDK Stripe y helpers de modo sandbox/live
     │   ├── admin-guard.ts             # Guard reutilizable requireAdminSession()
+    │   ├── rate-limit.ts              # Limitador de tasa por IP/email en memoria
+    │   ├── upload-validation.ts       # Validación de vídeos MP4/WebM y PDFs (%PDF)
+    │   ├── sanitize.ts                # escapeHtml() y escapeCsvCell() anti-Formula Injection
+    │   ├── env.ts                     # Validación estricta de variables en producción
     │   └── course-content.ts          # Copy estático, stack IA, FAQs, textos legales y formatEur()
     ├── schemas/
     │   ├── auth.ts                    # Esquemas Zod de registro, login y recuperación
@@ -298,9 +302,9 @@ docker compose ps -a
 # Seguir logs de la aplicación Next.js
 docker compose logs -f app
 
-# Ejecutar migraciones o seed manualmente dentro del contenedor
-docker compose exec app npx prisma migrate deploy
-docker compose exec app npx tsx prisma/seed.ts
+# Ejecutar migraciones o seed manualmente dentro del contenedor optimizado
+docker compose exec app /opt/prisma-cli/node_modules/.bin/prisma migrate deploy --schema=/app/prisma/schema.prisma
+docker compose exec app node /app/dist/seed.cjs
 
 # Abrir consola psql contra PostgreSQL
 docker compose exec db psql -U academia -d academia_ia

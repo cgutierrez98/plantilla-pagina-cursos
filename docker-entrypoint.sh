@@ -2,11 +2,11 @@
 set -e
 
 echo "[Academia Nexa IA] Aplicando migraciones de PostgreSQL..."
-npx prisma migrate deploy
+/opt/prisma-cli/node_modules/.bin/prisma migrate deploy --schema=/app/prisma/schema.prisma
 
 if [ "$RUN_SEED" = "true" ]; then
   echo "[Academia Nexa IA] Ejecutando seed idempotente (DB + MinIO)..."
-  npx tsx prisma/seed.ts
+  node /app/dist/seed.cjs
 else
   echo "[Academia Nexa IA] Seed omitido (RUN_SEED != true)."
 fi
